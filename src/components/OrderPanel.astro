@@ -19,6 +19,8 @@ import Icon from './Icon.astro';
           <strong data-bind="board-short">اختر لوحة</strong>
           <span aria-hidden="true">·</span>
           <span><span data-bind="count">0</span> صور</span>
+          <span aria-hidden="true">·</span>
+          <span data-bind="price-short">—</span>
         </div>
         <div class="meter-line">
           <strong class="meter-pct" data-bind="percent">—</strong>
@@ -46,7 +48,6 @@ import Icon from './Icon.astro';
     </dl>
 
     <div class="op-actions">
-      <span class="op-price-mobile" data-bind="price-short">—</span>
       <button type="button" class="btn btn-gold op-confirm" data-action="open-order">
         تأكيد الطلب
       </button>
@@ -253,20 +254,10 @@ import Icon from './Icon.astro';
     gap: 0.5rem;
     flex: none;
   }
-  .op-price-mobile {
-    font-weight: 700;
-    font-size: 0.9rem;
-    white-space: nowrap;
-  }
   .op-confirm {
     min-height: 44px;
     padding-inline: 1rem;
     white-space: nowrap;
-  }
-  @media (max-width: 380px) {
-    .op-price-mobile {
-      display: none;
-    }
   }
 
   /* الكمبيوتر: لوحة جانبية ثابتة */
@@ -350,9 +341,6 @@ import Icon from './Icon.astro';
     }
     .op-actions {
       display: block;
-    }
-    .op-price-mobile {
-      display: none;
     }
     .op-confirm {
       width: 100%;

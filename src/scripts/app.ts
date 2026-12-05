@@ -239,7 +239,7 @@ for (const s of settings.sizes) {
   const h = Math.round((s.heightCm / largest) * 34);
   btn.innerHTML = `
     <span class="sz-shape" style="width:${w}px;height:${h}px" aria-hidden="true"></span>
-    <span><span class="sz-name">${s.name}</span><span class="sz-dims">${s.paper} ≈ ${s.widthCm}×${s.heightCm} سم</span></span>
+    <span><span class="sz-name">${s.name}</span><span class="sz-dims">${s.paper} · <bdi dir="ltr">${s.widthCm} × ${s.heightCm}</bdi> سم</span></span>
     <span class="sz-pct"></span>`;
   btn.addEventListener('click', () => pickSize(s.id));
   sdSizes.append(btn);
@@ -319,6 +319,7 @@ sdRemove.addEventListener('click', () => {
 cards.forEach((card) => card.addEventListener('click', () => openSizeDialog(card.dataset.id!)));
 
 sizeDialog.addEventListener('close', () => {
+  if (sizeDialog.open) return; // أُعيد فتحه لصورة أخرى قبل وصول الحدث
   const id = currentId;
   currentId = null;
   if (id) cardById.get(id)?.focus({ preventScroll: true });

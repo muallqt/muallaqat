@@ -24,7 +24,7 @@ import { formatNumber } from '../lib/order.js';
             <span class="info">
               <span class="name">{b.name}</span>
               <span class="dims">
-                {b.widthCm}×{b.heightCm} سم
+                <bdi dir="ltr">{b.widthCm} × {b.heightCm}</bdi> سم
               </span>
               <span class="desc">{b.description}</span>
               <span class="price">
@@ -48,6 +48,7 @@ import { formatNumber } from '../lib/order.js';
     border: 0;
     margin: 0;
     padding: 0;
+    min-width: 0;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.8rem;

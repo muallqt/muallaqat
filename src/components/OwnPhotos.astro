@@ -29,7 +29,7 @@ import Icon from './Icon.astro';
             <div class="own-label" id={`own-label-${s.id}`}>
               <strong>{s.name}</strong>
               <span class="hint">
-                {s.paper} ≈ {s.widthCm}×{s.heightCm} سم
+                {s.paper} · <bdi dir="ltr">{s.widthCm} × {s.heightCm}</bdi> سم
               </span>
             </div>
             <div class="stepper" role="group" aria-labelledby={`own-label-${s.id}`}>
