@@ -1,0 +1,31 @@
+{
+  "_ملاحظة": "هذا ملف إعدادات الموقع. غيّر القيم بين علامتي التنصيص فقط، ولا تحذف الفواصل أو الأقواس. راجع ملف دليل-التعديل.md",
+
+  "whatsappNumber": "967700000000",
+  "currency": "ريال",
+  "maxFillPercent": 130,
+
+  "boards": [
+    { "id": "frame-a4",  "name": "إطار A4",   "kind": "إطار",   "paper": "A4", "price": 8000,  "widthCm": 21,   "heightCm": 29.7, "description": "إطار خشبي أنيق بزجاج أمامي، جاهز للتعليق" },
+    { "id": "frame-a5",  "name": "إطار A5",   "kind": "إطار",   "paper": "A5", "price": 5000,  "widthCm": 14.8, "heightCm": 21,   "description": "حجم لطيف للمكتب أو الرف" },
+    { "id": "canvas-a4", "name": "كانفاس A4", "kind": "كانفاس", "paper": "A4", "price": 10000, "widthCm": 21,   "heightCm": 29.7, "description": "قماش مشدود على إطار خشبي، مظهر فني بدون زجاج" },
+    { "id": "canvas-a5", "name": "كانفاس A5", "kind": "كانفاس", "paper": "A5", "price": 6500,  "widthCm": 14.8, "heightCm": 21,   "description": "كانفاس صغير خفيف، مناسب كهدية" }
+  ],
+
+  "sizes": [
+    { "id": "large",  "name": "كبير", "paper": "A6", "widthCm": 10.5, "heightCm": 14.8 },
+    { "id": "medium", "name": "وسط",  "paper": "A7", "widthCm": 7.4,  "heightCm": 10.5 },
+    { "id": "small",  "name": "صغير", "paper": "A8", "widthCm": 5.2,  "heightCm": 7.4 }
+  ],
+
+  "categories": [
+    { "code": "ST", "name": "دراسة ونجاح",   "folder": "study" },
+    { "code": "TR", "name": "سفر",           "folder": "travel" },
+    { "code": "SP", "name": "رياضة",         "folder": "sports" },
+    { "code": "HB", "name": "هوايات",        "folder": "hobbies" },
+    { "code": "QT", "name": "عبارات تحفيزية", "folder": "quotes" },
+    { "code": "DH", "name": "آيات وأذكار",    "folder": "duaa" },
+    { "code": "BG", "name": "خلفيات",        "folder": "backgrounds" },
+    { "code": "RX", "name": "رياكشنات",      "folder": "reactions" }
+  ]
+}
