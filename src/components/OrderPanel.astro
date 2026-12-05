@@ -1,0 +1,608 @@
+---
+// ملخص الطلب: لوحة جانبية على الكمبيوتر، وشريط ثابت أسفل الشاشة على الجوال
+import Icon from './Icon.astro';
+---
+
+<aside class="order-panel is-idle" id="order-panel" aria-labelledby="op-title">
+  <div class="op-head">
+    <h2 id="op-title">لوحتك</h2>
+    <button type="button" class="link-btn op-reset" data-action="reset">ابدأ من جديد</button>
+  </div>
+
+  <div class="op-body">
+    <div class="meter" data-level="noboard">
+      <div class="meter-frame" aria-hidden="true">
+        <span class="meter-fill"></span>
+      </div>
+      <div class="meter-info">
+        <div class="op-compact">
+          <strong data-bind="board-short">اختر لوحة</strong>
+          <span aria-hidden="true">·</span>
+          <span><span data-bind="count">0</span> صور</span>
+        </div>
+        <div class="meter-line">
+          <strong class="meter-pct" data-bind="percent">—</strong>
+          <span class="meter-status" data-bind="status">اختر نوع اللوحة أولاً حتى نحسب المساحة</span>
+        </div>
+        <div
+          class="meter-bar"
+          role="meter"
+          aria-label="امتلاء اللوحة"
+          aria-valuemin="0"
+          aria-valuemax="130"
+          aria-valuenow="0"
+          data-bind="meter"
+        >
+          <span class="meter-bar-fill"></span>
+          <span class="meter-mark" title="100%"></span>
+        </div>
+      </div>
+    </div>
+
+    <dl class="op-rows">
+      <div><dt>نوع اللوحة</dt><dd data-bind="board">لم تختر بعد</dd></div>
+      <div><dt>عدد الصور</dt><dd data-bind="count-long">0</dd></div>
+      <div class="op-price"><dt>السعر</dt><dd data-bind="price">—</dd></div>
+    </dl>
+
+    <div class="op-actions">
+      <span class="op-price-mobile" data-bind="price-short">—</span>
+      <button type="button" class="btn btn-gold op-confirm" data-action="open-order">
+        تأكيد الطلب
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- اختيار حجم الصورة -->
+<dialog id="size-dialog" aria-labelledby="sd-title">
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <h2 id="sd-title">اختر حجم الصورة <span class="code-tag" id="sd-code"></span></h2>
+      <button type="button" class="icon-btn" data-close aria-label="إغلاق">
+        <Icon name="close" />
+      </button>
+    </div>
+    <div class="sd-body">
+      <div class="sd-preview ph"><img id="sd-img" alt="" width="300" height="400" /></div>
+      <div class="sd-main">
+        <div id="sd-board-pick" class="sd-board-pick" hidden>
+          <p>قبل اختيار الحجم، اختر نوع لوحتك حتى نعرف المساحة المتاحة:</p>
+          <div class="sd-board-grid" id="sd-board-grid"></div>
+        </div>
+        <div class="sd-sizes" id="sd-sizes" role="group" aria-label="أحجام الصورة"></div>
+        <p class="sd-msg" id="sd-msg" role="status" aria-live="polite"></p>
+        <button type="button" class="btn btn-ghost btn-sm sd-remove" id="sd-remove" hidden>
+          <Icon name="trash" /> إزالة من اللوحة
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ملخص الطلب الكامل -->
+<dialog id="order-dialog" aria-labelledby="od-title">
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <h2 id="od-title">ملخص طلبك</h2>
+      <button type="button" class="icon-btn" data-close aria-label="إغلاق">
+        <Icon name="close" />
+      </button>
+    </div>
+
+    <dl class="od-rows">
+      <div><dt>نوع اللوحة</dt><dd data-bind="board">لم تختر بعد</dd></div>
+      <div><dt>امتلاء اللوحة</dt><dd><span data-bind="percent">—</span> <small data-bind="status"></small></dd></div>
+      <div><dt>السعر</dt><dd data-bind="price">—</dd></div>
+    </dl>
+
+    <h3 class="od-sub">الصور المختارة (<span data-bind="lib-count">0</span>)</h3>
+    <ul class="od-items" id="od-items"></ul>
+    <p class="od-own" id="od-own" hidden></p>
+
+    <p class="note">
+      <Icon name="truck" />
+      <span>التوصيل داخل صنعاء، ورسوم التوصيل تُحدد في واتساب حسب الحي.</span>
+    </p>
+
+    <form class="od-form" id="od-form" novalidate>
+      <div class="field">
+        <label for="od-name">الاسم <span class="hint">(اختياري)</span></label>
+        <input id="od-name" name="name" type="text" autocomplete="name" maxlength="80" />
+      </div>
+      <div class="field">
+        <label for="od-notes">ملاحظات <span class="hint">(اختياري)</span></label>
+        <textarea id="od-notes" name="notes" maxlength="500" placeholder="مثلاً: لون الإطار المفضل، أو عبارة تريد إضافتها"></textarea>
+      </div>
+      <p class="od-error" id="od-error" role="alert"></p>
+      <a class="btn btn-wa od-send" id="od-send" href="#" target="_blank" rel="noopener noreferrer">
+        <Icon name="whatsapp" /> أرسل الطلب عبر واتساب
+      </a>
+      <p class="hint od-hint">سيفتح واتساب برسالة جاهزة فيها كل التفاصيل، فقط اضغط «إرسال».</p>
+      <button type="button" class="link-btn" data-action="reset">ابدأ من جديد</button>
+    </form>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<style>
+  /* ===== اللوحة الجانبية / الشريط السفلي ===== */
+  .order-panel {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.6rem 0.9rem calc(0.6rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 30px -12px rgba(20, 33, 61, 0.6);
+    border-radius: 18px 18px 0 0;
+    transition: transform 0.3s ease;
+  }
+  .order-panel.is-idle {
+    transform: translateY(110%);
+  }
+  .op-head,
+  .op-rows {
+    display: none;
+  }
+  .op-body {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .meter {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .meter-frame {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 42px;
+    border: 3px solid var(--gold);
+    border-radius: 3px;
+    background: rgba(245, 241, 232, 0.12);
+    overflow: hidden;
+  }
+  .meter-fill {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: var(--fill, 0%);
+    background: linear-gradient(to top, var(--sky), #c7d6e4);
+    transition: height 0.4s ease;
+  }
+  .meter[data-level='full'] .meter-fill {
+    background: linear-gradient(to top, var(--gold), #f3dfa9);
+  }
+  .meter[data-level='over'] .meter-fill {
+    background: #e07a5f;
+  }
+  .meter-info {
+    min-width: 0;
+    flex: 1;
+    display: grid;
+    gap: 0.1rem;
+  }
+  .op-compact {
+    display: flex;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .meter-line {
+    display: flex;
+    gap: 0.4rem;
+    align-items: baseline;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    min-width: 0;
+  }
+  .meter-pct {
+    font-size: 0.95rem;
+    color: var(--gold);
+    direction: ltr;
+  }
+  .meter-status {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.92;
+  }
+  .meter-bar {
+    position: relative;
+    height: 6px;
+    border-radius: 6px;
+    background: rgba(245, 241, 232, 0.2);
+    overflow: hidden;
+    margin-top: 0.2rem;
+  }
+  .meter-bar-fill {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: var(--bar, 0%);
+    background: var(--sky);
+    border-radius: 6px;
+    transition: width 0.4s ease;
+  }
+  .meter[data-level='full'] .meter-bar-fill {
+    background: var(--gold);
+  }
+  .meter[data-level='over'] .meter-bar-fill {
+    background: #e07a5f;
+  }
+  .meter-mark {
+    position: absolute;
+    inset-block: -2px;
+    right: var(--mark, 76.9%);
+    width: 2px;
+    background: var(--paper);
+    opacity: 0.8;
+  }
+  .op-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+  }
+  .op-price-mobile {
+    font-weight: 700;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .op-confirm {
+    min-height: 44px;
+    padding-inline: 1rem;
+    white-space: nowrap;
+  }
+  @media (max-width: 380px) {
+    .op-price-mobile {
+      display: none;
+    }
+  }
+
+  /* الكمبيوتر: لوحة جانبية ثابتة */
+  @media (min-width: 1024px) {
+    .order-panel,
+    .order-panel.is-idle {
+      position: sticky;
+      top: 1.25rem;
+      inset: auto;
+      transform: none;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-soft);
+    }
+    .op-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .op-head h2 {
+      font-size: 1.5rem;
+      margin: 0;
+      color: var(--paper);
+    }
+    .op-reset {
+      color: var(--gold-soft);
+      font-size: 0.9rem;
+    }
+    .op-body {
+      display: grid;
+      gap: 1rem;
+    }
+    .meter {
+      background: rgba(245, 241, 232, 0.07);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem;
+      align-items: stretch;
+    }
+    .meter-frame {
+      width: 52px;
+      height: 74px;
+      border-width: 5px;
+    }
+    .op-compact {
+      display: none;
+    }
+    .meter-line {
+      flex-direction: column;
+      gap: 0;
+    }
+    .meter-pct {
+      font-size: 1.6rem;
+      line-height: 1.2;
+    }
+    .meter-status {
+      white-space: normal;
+      font-size: 0.92rem;
+    }
+    .op-rows {
+      display: grid;
+      gap: 0.4rem;
+      margin: 0;
+    }
+    .op-rows > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(245, 241, 232, 0.12);
+    }
+    .op-rows dt {
+      opacity: 0.85;
+    }
+    .op-rows dd {
+      margin: 0;
+      font-weight: 700;
+    }
+    .op-price dd {
+      color: var(--gold);
+      font-size: 1.15rem;
+    }
+    .op-actions {
+      display: block;
+    }
+    .op-price-mobile {
+      display: none;
+    }
+    .op-confirm {
+      width: 100%;
+    }
+  }
+
+  /* ===== حوار الحجم ===== */
+  .code-tag {
+    display: inline-block;
+    direction: ltr;
+    padding: 0 0.5rem;
+    border-radius: 6px;
+    background: var(--gold-soft);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    vertical-align: middle;
+  }
+  .sd-body {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (min-width: 520px) {
+    .sd-body {
+      grid-template-columns: 140px 1fr;
+    }
+  }
+  .sd-preview {
+    aspect-ratio: 3 / 4;
+    border: 5px solid var(--white);
+    box-shadow: var(--shadow-hang);
+    transform: rotate(-2deg);
+  }
+  .sd-main {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .sd-board-pick p {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+  }
+  .sd-board-pick[hidden] {
+    display: none;
+  }
+  .sd-board-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+  :global(.sd-board-btn) {
+    min-height: 48px;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  :global(.sd-board-btn:hover) {
+    background: var(--gold-soft);
+  }
+  .sd-sizes {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .sd-sizes[hidden] {
+    display: none;
+  }
+  :global(.size-btn) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 56px;
+    padding: 0.5rem 0.8rem;
+    border: 1.5px solid rgba(20, 33, 61, 0.25);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  :global(.size-btn:hover:not([aria-disabled='true'])) {
+    border-color: var(--ink);
+  }
+  :global(.size-btn[aria-pressed='true']) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  :global(.size-btn[aria-disabled='true']) {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  :global(.size-btn .sz-shape) {
+    display: block;
+    border: 2px solid currentColor;
+    border-radius: 2px;
+  }
+  :global(.size-btn .sz-name) {
+    font-weight: 700;
+    display: block;
+  }
+  :global(.size-btn .sz-dims) {
+    font-size: 0.82rem;
+    opacity: 0.85;
+  }
+  :global(.size-btn .sz-pct) {
+    font-size: 0.85rem;
+    font-weight: 700;
+    direction: ltr;
+  }
+  .sd-msg {
+    margin: 0;
+    min-height: 1.4em;
+    font-size: 0.92rem;
+    color: var(--danger);
+  }
+  .sd-remove {
+    justify-self: start;
+    --fg: var(--danger);
+    border-color: var(--danger);
+  }
+
+  /* ===== حوار الملخص ===== */
+  .od-rows {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+    padding: 0.8rem 1rem;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+  }
+  .od-rows > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .od-rows dt {
+    color: var(--muted);
+  }
+  .od-rows dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: end;
+  }
+  .od-rows small {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .od-sub {
+    font-size: 1.05rem;
+    margin-bottom: 0.4rem;
+  }
+  .od-items {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+    max-height: 260px;
+    overflow: auto;
+  }
+  :global(.od-item) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+  }
+  :global(.od-item .od-code) {
+    direction: ltr;
+    font-weight: 700;
+    min-width: 4.5rem;
+  }
+  :global(.od-item select) {
+    flex: 1;
+    min-height: 44px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid #b9b2a2;
+    border-radius: var(--radius-sm);
+    padding: 0 0.5rem;
+  }
+  :global(.od-empty) {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .od-own {
+    font-weight: 600;
+  }
+  .od-own[hidden] {
+    display: none;
+  }
+  .od-form {
+    margin-top: 1rem;
+    display: grid;
+  }
+  .od-error {
+    margin: 0 0 0.5rem;
+    min-height: 1.2em;
+    color: var(--danger);
+    font-weight: 600;
+  }
+  .od-error:empty {
+    display: none;
+  }
+  .od-send {
+    width: 100%;
+  }
+  .od-hint {
+    text-align: center;
+    margin: 0.5rem 0 0.25rem;
+  }
+  .od-form .link-btn {
+    justify-self: center;
+  }
+
+  /* ===== رسالة قصيرة ===== */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bar-h, 0px) + 1rem);
+    z-index: 60;
+    max-width: min(92vw, 420px);
+    transform: translate(-50%, 20px);
+    opacity: 0;
+    pointer-events: none;
+    padding: 0.7rem 1.1rem;
+    border-radius: 12px;
+    background: var(--ink-2);
+    color: var(--paper);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: center;
+    box-shadow: var(--shadow-soft);
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .toast.warn {
+    background: var(--danger);
+  }
+</style>

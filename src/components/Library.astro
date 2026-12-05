@@ -1,0 +1,240 @@
+---
+import { Picture } from 'astro:assets';
+import { getLibrary } from '../lib/library';
+
+const library = getLibrary();
+---
+
+<section class="block" id="library" aria-labelledby="library-title">
+  <div class="section-head">
+    <span class="eyebrow">الخطوة الثانية</span>
+    <h2 id="library-title">مكتبة الصور</h2>
+    <p>اضغط على أي صورة لتختار حجمها. الرقم المكتوب على كل صورة هو رمزها في طلبك.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="أقسام المكتبة">
+    {
+      library.map((cat, i) => (
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          id={`tab-${cat.code}`}
+          aria-controls={`panel-${cat.code}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-code={cat.code}
+        >
+          <span>{cat.name}</span>
+          <span class="tab-count" data-count-for={cat.code} hidden />
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    library.map((cat, i) => (
+      <div
+        class="panel"
+        role="tabpanel"
+        id={`panel-${cat.code}`}
+        aria-labelledby={`tab-${cat.code}`}
+        hidden={i !== 0}
+        tabindex="-1"
+      >
+        {cat.images.length === 0 ? (
+          <p class="empty">صور هذا القسم قادمة قريباً.</p>
+        ) : (
+          <ul class="grid">
+            {cat.images.map((img, j) => (
+              <li>
+                <button
+                  type="button"
+                  class:list={['card', j % 5 === 1 ? 'tape' : '']}
+                  data-id={img.id}
+                  aria-label={`صورة ${img.id} من قسم ${cat.name}، اضغط لاختيار الحجم`}
+                  style={`--tilt:${[-1.6, 1.2, -0.6, 1.8, -1.1, 0.7][j % 6]}deg`}
+                >
+                  <span class="ph">
+                    <Picture
+                      src={img.src}
+                      alt=""
+                      formats={['avif', 'webp']}
+                      widths={[220, 360]}
+                      sizes="(min-width: 1100px) 190px, (min-width: 700px) 30vw, 46vw"
+                      quality={72}
+                      loading="lazy"
+                      decoding="async"
+                      onload="this.classList.add('is-loaded')"
+                      onerror="this.classList.add('is-loaded')"
+                    />
+                  </span>
+                  <span class="code">{img.id}</span>
+                  <span class="chosen" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4.5 12.5l5 5L19.5 7" />
+                    </svg>
+                    <span class="chosen-size" />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.25rem 0.1rem 0.75rem;
+    margin-bottom: 0.75rem;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+  }
+  @media (min-width: 900px) {
+    .tabs {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
+  .tab {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(20, 33, 61, 0.25);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    scroll-snap-align: start;
+  }
+  .tab[aria-selected='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .tab-count {
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 0.8rem;
+    display: inline-grid;
+    place-items: center;
+    line-height: 1;
+  }
+  .tab-count[hidden] {
+    display: none;
+  }
+  .panel:focus {
+    outline: none;
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0.75rem 0.25rem 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.4rem 1rem;
+  }
+  @media (min-width: 700px) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .empty {
+    padding: 2rem;
+    text-align: center;
+    color: var(--muted);
+    background: var(--white);
+    border-radius: var(--radius);
+  }
+  .card {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 6px 6px 30px;
+    border: 0;
+    background: var(--white);
+    box-shadow: var(--shadow-hang);
+    transform: rotate(var(--tilt));
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    font: inherit;
+    color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card:hover {
+    transform: rotate(0deg) translateY(-3px);
+    box-shadow: 0 16px 24px -10px rgba(20, 33, 61, 0.45);
+  }
+  .card .ph {
+    display: block;
+    aspect-ratio: 3 / 4;
+  }
+  .card :global(picture) {
+    display: contents;
+  }
+  .code {
+    position: absolute;
+    bottom: 4px;
+    inset-inline: 0;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    direction: ltr;
+    color: var(--ink);
+  }
+  .chosen {
+    position: absolute;
+    top: 10px;
+    inset-inline-start: 10px;
+    display: none;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem 0.2rem 0.45rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--gold);
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(20, 33, 61, 0.35);
+  }
+  .chosen svg {
+    width: 16px;
+    height: 16px;
+  }
+  .chosen-size {
+    color: var(--paper);
+  }
+  .card[aria-pressed='true'] {
+    outline: 3px solid var(--gold);
+    outline-offset: -3px;
+  }
+  .card[aria-pressed='true'] .chosen {
+    display: inline-flex;
+  }
+  .card[aria-pressed='true'] .code {
+    color: var(--ink);
+    background: var(--gold-soft);
+  }
+</style>
