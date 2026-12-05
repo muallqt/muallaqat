@@ -1,6 +1,6 @@
 // يولّد صوراً مؤقتة جميلة لكل قسم في مكتبة الصور.
 // التشغيل: npm run placeholders
-// ملاحظة: لا يستبدل الصور الموجودة إلا إذا أضفت --force
+// ملاحظة: يتجاهل أي قسم فيه صور بالفعل، إلا إذا أضفت --force (يستبدل 01..12 في كل الأقسام)
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -139,6 +139,9 @@ let made = 0;
 for (const cat of settings.categories) {
   const dir = path.join(root, 'src/assets/library', cat.folder);
   fs.mkdirSync(dir, { recursive: true });
+  // لا نلمس أي قسم فيه صور بالفعل (حتى لا نخلط الصور المؤقتة بصورك الحقيقية)
+  const hasImages = fs.readdirSync(dir).some((f) => /\.(jpe?g|png|webp)$/i.test(f));
+  if (hasImages && !force) continue;
   for (let i = 1; i <= PER_CATEGORY; i++) {
     const file = path.join(dir, `${String(i).padStart(2, '0')}.jpg`);
     if (fs.existsSync(file) && !force) continue;
