@@ -132,7 +132,7 @@ Design = { boardId, items: { 'ST-07': 'large' }, ownPhotos: { small: 2 } }
 | المفتاح | المعنى |
 |---|---|
 | `siteUrl` | رابط الموقع الكامل. يحدد `site` و`base` في `astro.config.mjs` (مثلاً `https://muallaqt.com` ← المسار `/`؛ ولو كان للرابط مسار مثل `/muallaqat` يُبنى الموقع داخله) |
-| `whatsappNumber` | رقم المتجر بالصيغة الدولية بدون + (حالياً مؤقت `967789159057`) |
+| `whatsappNumber` | رقم المتجر بالصيغة الدولية بدون + (`967781599057`) |
 | `currency` | «ريال» |
 | `maxFillPercent` | الحد الأقصى للامتلاء (130 يسمح بتداخل الصور) |
 | `freeDeliveryMinBoards` | أقل عدد لوحات للتوصيل المجاني (3)؛ `0` يلغيه |
