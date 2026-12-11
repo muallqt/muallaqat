@@ -2,13 +2,13 @@
 import { defineConfig } from 'astro/config';
 import settings from './src/config/settings.json' with { type: 'json' };
 
-// موقع ثابت بالكامل (static) — مناسب لـ Cloudflare Pages
+// رابط الموقع من الإعدادات، مثل https://username.github.io/muallaqat
+// على GitHub Pages يكون الموقع داخل مجلد (/muallaqat)، ومع دومين خاص يكون في الجذر (/).
+const siteUrl = new URL(settings.siteUrl);
+
 export default defineConfig({
-  site: settings.siteUrl,
+  site: siteUrl.origin,
+  base: siteUrl.pathname,
   output: 'static',
   build: { inlineStylesheets: 'auto' },
-  image: {
-    // جودة متوازنة بين الوضوح والحجم على شبكات الجوال
-    service: { entrypoint: 'astro/assets/services/sharp', config: { limitInputPixels: false } },
-  },
 });

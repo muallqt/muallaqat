@@ -1,0 +1,260 @@
+---
+// ملخص اللوحة الحالية: لوحة جانبية على الكمبيوتر، وشريط ثابت أسفل الشاشة على الجوال.
+// القيم تُملأ من src/scripts/order-panel.ts عبر خصائص data-bind
+---
+
+<aside class="order-panel is-hidden" data-order-panel aria-labelledby="order-panel-title">
+  <div class="order-panel__head">
+    <h2 id="order-panel-title" data-bind="panel-title">لوحتك</h2>
+    <button type="button" class="text-button order-panel__reset" data-action="reset">ابدأ من جديد</button>
+  </div>
+
+  <div class="order-panel__body">
+    <div class="meter" data-meter data-level="no-board">
+      <span class="meter__frame" aria-hidden="true"><span class="meter__fill"></span></span>
+      <div class="meter__info">
+        <p class="meter__compact">
+          <strong data-bind="board-short">اختر لوحة</strong>
+          <span aria-hidden="true">·</span>
+          <span><span data-bind="piece-count">0</span> صور</span>
+          <span aria-hidden="true">·</span>
+          <span data-bind="price">—</span>
+        </p>
+        <p class="meter__line">
+          <strong class="meter__percent" data-bind="percent">—</strong>
+          <span class="meter__status" data-bind="status">اختر نوع اللوحة أولاً حتى نحسب المساحة</span>
+        </p>
+        <div class="meter__bar" role="meter" aria-label="امتلاء اللوحة" aria-valuemin="0" aria-valuemax="130" aria-valuenow="0" data-meter-bar>
+          <span class="meter__bar-fill"></span>
+          <span class="meter__mark"></span>
+        </div>
+      </div>
+    </div>
+
+    <dl class="order-panel__rows">
+      <div><dt>نوع اللوحة</dt><dd data-bind="board">لم تختر بعد</dd></div>
+      <div><dt>عدد الصور</dt><dd data-bind="piece-count">0</dd></div>
+      <div><dt>سعر اللوحة</dt><dd data-bind="price">—</dd></div>
+      <div class="order-panel__total" data-group-only hidden>
+        <dt>المجموع (<span data-bind="ready-count">0</span> لوحات)</dt>
+        <dd data-bind="group-total">—</dd>
+      </div>
+    </dl>
+
+    <button type="button" class="button order-panel__confirm" data-action="open-order" data-bind="confirm-label">
+      تأكيد الطلب
+    </button>
+  </div>
+</aside>
+
+<style>
+  .order-panel {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 0.6rem 0.9rem calc(0.6rem + env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--color-plum-dark);
+    color: var(--color-on-plum);
+    box-shadow: 0 -10px 30px -12px rgba(59, 42, 71, 0.6);
+    transition: transform 0.3s ease;
+  }
+  .order-panel.is-hidden {
+    transform: translateY(110%);
+  }
+  .order-panel__head,
+  .order-panel__rows {
+    display: none;
+  }
+  .order-panel__body {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .meter {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+  .meter__frame {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 42px;
+    overflow: hidden;
+    border: 3px solid var(--color-beige);
+    border-radius: 3px;
+    background: rgba(255, 248, 243, 0.12);
+  }
+  .meter__fill {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: var(--fill, 0%);
+    background: linear-gradient(to top, var(--color-plum-soft), var(--color-lilac));
+    transition: height 0.4s ease;
+  }
+  .meter[data-level='complete'] .meter__fill {
+    background: linear-gradient(to top, var(--color-mint), #eef7f4);
+  }
+  .meter[data-level='over'] .meter__fill,
+  .meter[data-level='over'] .meter__bar-fill {
+    background: #e39a8a;
+  }
+  .meter__info {
+    display: grid;
+    flex: 1;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .meter__compact,
+  .meter__line {
+    display: flex;
+    gap: 0.35rem;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .meter__compact {
+    font-size: 0.88rem;
+    text-overflow: ellipsis;
+  }
+  .meter__line {
+    align-items: baseline;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+  .meter__percent {
+    direction: ltr;
+    color: var(--color-beige);
+  }
+  .meter__status {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .meter__bar {
+    position: relative;
+    height: 6px;
+    margin-top: 0.2rem;
+    overflow: hidden;
+    border-radius: 6px;
+    background: rgba(255, 248, 243, 0.2);
+  }
+  .meter__bar-fill {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: var(--bar, 0%);
+    border-radius: 6px;
+    background: var(--color-plum-soft);
+    transition: width 0.4s ease;
+  }
+  .meter[data-level='complete'] .meter__bar-fill {
+    background: var(--color-mint);
+  }
+  .meter__mark {
+    position: absolute;
+    inset-block: -2px;
+    right: var(--mark, 76.9%);
+    width: 2px;
+    background: var(--color-on-plum);
+    opacity: 0.8;
+  }
+  .order-panel__confirm {
+    --button-bg: var(--color-beige);
+    --button-fg: var(--color-plum-dark);
+    flex: none;
+    min-height: var(--tap-size);
+    padding-inline: 1rem;
+    white-space: nowrap;
+  }
+
+  /* ===== الكمبيوتر: لوحة جانبية ===== */
+  @media (min-width: 1024px) {
+    .order-panel,
+    .order-panel.is-hidden {
+      position: static;
+      padding: 1.25rem;
+      border-radius: var(--radius-lg);
+      transform: none;
+      box-shadow: var(--shadow-soft);
+    }
+    .order-panel__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .order-panel__head h2 {
+      margin: 0;
+      overflow: hidden;
+      font-size: 1.45rem;
+      color: var(--color-on-plum);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .order-panel__reset {
+      flex: none;
+      font-size: 0.9rem;
+      color: var(--color-beige);
+    }
+    .order-panel__body {
+      display: grid;
+      gap: 1rem;
+    }
+    .meter {
+      align-items: stretch;
+      padding: 0.8rem;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 248, 243, 0.08);
+    }
+    .meter__frame {
+      width: 52px;
+      height: 74px;
+      border-width: 5px;
+    }
+    .meter__compact {
+      display: none;
+    }
+    .meter__line {
+      flex-direction: column;
+      gap: 0;
+      white-space: normal;
+    }
+    .meter__percent {
+      font-size: 1.6rem;
+      line-height: 1.2;
+    }
+    .meter__status {
+      font-size: 0.92rem;
+    }
+    .order-panel__rows {
+      display: grid;
+      gap: 0.4rem;
+      margin: 0;
+    }
+    .order-panel__rows > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(255, 248, 243, 0.14);
+    }
+    .order-panel__rows dt {
+      opacity: 0.88;
+    }
+    .order-panel__rows dd {
+      margin: 0;
+      font-weight: 700;
+    }
+    .order-panel__total dd {
+      color: var(--color-beige);
+      font-size: 1.1rem;
+    }
+    .order-panel__confirm {
+      width: 100%;
+    }
+  }
+</style>

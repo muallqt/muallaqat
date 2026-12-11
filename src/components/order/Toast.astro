@@ -1,0 +1,34 @@
+---
+// رسالة قصيرة تظهر لثوانٍ (مثل «تمت إضافة ST-07»). التفاعل في src/scripts/toast.ts
+---
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+
+<style>
+  .toast {
+    position: fixed;
+    bottom: calc(var(--bottom-bar-height, 0px) + 1rem);
+    left: 50%;
+    z-index: 60;
+    max-width: min(92vw, 420px);
+    padding: 0.7rem 1.1rem;
+    border-radius: 12px;
+    background: var(--color-ink);
+    color: var(--color-on-plum);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: var(--shadow-soft);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 20px);
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .toast.is-warning {
+    background: var(--color-danger);
+  }
+</style>

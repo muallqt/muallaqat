@@ -1,0 +1,65 @@
+---
+import Logo from '../ui/Logo.astro';
+
+const links = [
+  { href: '#how', label: 'كيف تعمل' },
+  { href: '#boards', label: 'اللوحات' },
+  { href: '#library', label: 'المكتبة' },
+  { href: '#faq', label: 'الأسئلة' },
+];
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="#top" class="site-header__home" aria-label="معلّقات — إلى أعلى الصفحة">
+      <Logo />
+    </a>
+    <nav aria-label="التنقل الرئيسي">
+      <ul>
+        {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    padding-block: 0.75rem;
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .site-header__home {
+    display: inline-flex;
+    min-height: var(--tap-size);
+    text-decoration: none;
+  }
+  ul {
+    display: none;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 720px) {
+    ul {
+      display: flex;
+    }
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-size);
+    padding: 0 0.85rem;
+    border-radius: 999px;
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  nav a:hover {
+    background: var(--color-lilac);
+  }
+</style>

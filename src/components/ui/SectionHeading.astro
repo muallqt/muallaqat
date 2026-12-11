@@ -1,0 +1,43 @@
+---
+// عنوان قسم موحّد: سطر صغير فوق العنوان + العنوان + وصف اختياري
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  text?: string;
+}
+const { id, eyebrow, title, text } = Astro.props;
+---
+
+<div class="section-heading">
+  {eyebrow && <span class="section-heading__eyebrow">{eyebrow}</span>}
+  <h2 id={id}>{title}</h2>
+  {text && <p>{text}</p>}
+</div>
+
+<style>
+  .section-heading {
+    max-width: 42rem;
+    margin-bottom: 1.75rem;
+  }
+  .section-heading__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-plum);
+  }
+  .section-heading__eyebrow::before {
+    content: '';
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-plum-soft);
+  }
+  p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+</style>

@@ -3,10 +3,12 @@
 
 export const MAX_OWN_PHOTOS_PER_SIZE = 99;
 
+/** @returns {import('./types').Design} */
 export function emptyDesign() {
   return { boardId: null, items: {}, ownPhotos: {} };
 }
 
+/** @param {import('./types').Design} design @returns {import('./types').Design} */
 export function copyDesign(design) {
   return { boardId: design.boardId, items: { ...design.items }, ownPhotos: { ...design.ownPhotos } };
 }
@@ -26,6 +28,7 @@ export function countPieces(design) {
 /**
  * تنظيف تصميم جاء من التخزين أو من رابط (بيانات غير موثوقة):
  * يحذف الصور غير الموجودة، والأحجام أو اللوحات غير المعروفة، والأعداد غير الصحيحة.
+ * @returns {import('./types').Design}
  */
 export function sanitizeDesign(raw, settings, knownImageCodes) {
   const design = emptyDesign();

@@ -1,0 +1,283 @@
+/* عناصر الواجهة المشتركة بين الأقسام: الأزرار، الحقول، الحوارات، الملاحظات، الصور أثناء التحميل، الدبوس */
+
+/* ===== الأزرار ===== */
+.button {
+  --button-bg: var(--color-plum);
+  --button-fg: var(--color-on-plum);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.55rem 1.5rem;
+  border: 2px solid var(--button-bg);
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+}
+
+.button[disabled],
+.button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.button svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+
+.button--light {
+  --button-bg: var(--color-paper);
+  --button-fg: var(--color-plum-dark);
+}
+
+.button--outline {
+  --button-bg: transparent;
+  --button-fg: var(--color-plum-dark);
+  border-color: var(--color-plum-soft);
+}
+
+.button--whatsapp {
+  --button-bg: var(--color-whatsapp);
+  --button-fg: #fff;
+}
+
+.button--small {
+  min-height: var(--tap-size);
+  padding: 0.35rem 1rem;
+  font-size: 0.95rem;
+}
+
+.text-button {
+  min-height: var(--tap-size);
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-plum-dark);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-cream-deep);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--color-lilac);
+}
+
+.icon-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ===== الحقول ===== */
+.field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+}
+
+.field label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.85rem;
+  border: 1.5px solid var(--color-plum-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--color-plum);
+  outline: 2px solid var(--color-plum-soft);
+  outline-offset: 1px;
+}
+
+.hint {
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
+
+/* ===== ملاحظة بأيقونة ===== */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-mint);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.note svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  color: var(--color-plum-dark);
+}
+
+/* ===== الحوارات (نافذة منبثقة؛ على الجوال تظهر من الأسفل) ===== */
+dialog {
+  width: min(560px, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  box-shadow: 0 30px 60px -20px rgba(59, 42, 71, 0.55);
+}
+
+dialog::backdrop {
+  background: rgba(59, 42, 71, 0.5);
+}
+
+@media (max-width: 640px) {
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  dialog[open] {
+    animation: sheet-up 0.25s ease-out;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.dialog__body {
+  max-height: inherit;
+  overflow: auto;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.dialog__head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+/* ===== مكان الصورة أثناء التحميل: لون هادئ مع لمعة، ثم تظهر الصورة تدريجياً ===== */
+.photo-slot {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-cream-deep);
+}
+
+.photo-slot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 252, 250, 0.8) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+
+.photo-slot img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.photo-slot img.is-loaded {
+  opacity: 1;
+}
+
+.photo-slot:has(img.is-loaded)::before {
+  display: none;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ===== الدبوس (مثل الشعار) ===== */
+.pinned {
+  position: relative;
+}
+
+.pinned::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbefe4, var(--color-pin) 55%, #b48b6c);
+  box-shadow: 0 3px 4px rgba(59, 42, 71, 0.35);
+}
+
+/* ===== النجمة الزخرفية ✦ ===== */
+.sparkle {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}

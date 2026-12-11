@@ -1,0 +1,73 @@
+---
+// الأسئلة الشائعة: النصوص في src/data/faq.json
+import faq from '../../data/faq.json';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="container faq">
+    <SectionHeading id="faq-title" eyebrow="عندك سؤال؟" title="الأسئلة الشائعة" />
+    <div class="faq__list">
+      {
+        faq.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    max-width: 820px;
+  }
+  .faq__list {
+    display: grid;
+    gap: 0.6rem;
+  }
+  details {
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding: 0.8rem 1.1rem;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--color-lilac);
+    font-size: 1.2rem;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+  details[open] summary::after {
+    transform: rotate(45deg);
+    background: var(--color-mint);
+  }
+  details p {
+    margin: 0;
+    padding: 0 1.1rem 1rem;
+    color: var(--color-muted);
+  }
+</style>

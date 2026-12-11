@@ -1,0 +1,54 @@
+---
+// الشعار: رمز الدبوس داخل دائرة بنفسجية (مثل صورة الحساب) + اسم المتجر
+import { Image } from 'astro:assets';
+import logoMark from '../../assets/brand/logo-mark.png';
+
+interface Props {
+  size?: 'small' | 'large';
+  showName?: boolean;
+}
+const { size = 'small', showName = true } = Astro.props;
+---
+
+<span class:list={['logo', `logo--${size}`]}>
+  <span class="logo__badge">
+    <Image src={logoMark} alt="" width={size === 'large' ? 120 : 64} loading="eager" />
+  </span>
+  {showName && <span class="logo__name">معلّقات</span>}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .logo__badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    padding: 9px;
+    border-radius: 50%;
+    background: var(--color-plum);
+  }
+  .logo--large .logo__badge {
+    width: 84px;
+    height: 84px;
+    padding: 16px;
+  }
+  .logo__badge img {
+    width: 100%;
+    height: auto;
+  }
+  .logo__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.45rem;
+    color: var(--color-plum-dark);
+  }
+  .logo--large .logo__name {
+    font-size: 2.2rem;
+  }
+</style>

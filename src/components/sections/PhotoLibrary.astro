@@ -1,0 +1,133 @@
+---
+// مكتبة الصور مقسّمة بتبويبات. الأقسام والصور تُقرأ تلقائياً (src/lib/library.ts).
+// التفاعل: التبويبات في src/scripts/library-tabs.ts، والاختيار في src/scripts/size-dialog.ts
+import { getLibrary } from '../../lib/library';
+import PhotoCard from '../ui/PhotoCard.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const library = getLibrary();
+const tilts = [-1.6, 1.2, -0.6, 1.8, -1.1, 0.7];
+---
+
+<section class="photo-library" id="library" aria-labelledby="library-title">
+  <SectionHeading
+    id="library-title"
+    eyebrow="الخطوة الثانية"
+    title="مكتبة الصور"
+    text="اضغط على أي صورة لتختار حجمها. الرمز المكتوب تحت كل صورة هو رقمها في طلبك."
+  />
+
+  <div class="tabs" role="tablist" aria-label="أقسام المكتبة">
+    {
+      library.map((category, index) => (
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          id={`tab-${category.code}`}
+          aria-controls={`panel-${category.code}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+        >
+          {category.name}
+          <span class="tab__count" data-category-count={category.code} hidden />
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    library.map((category, index) => (
+      <div class="tab-panel" role="tabpanel" id={`panel-${category.code}`} aria-labelledby={`tab-${category.code}`} hidden={index !== 0}>
+        {category.images.length === 0 ? (
+          <p class="tab-panel__empty">صور هذا القسم قادمة قريباً.</p>
+        ) : (
+          <ul class="photo-grid">
+            {category.images.map((image, imageIndex) => (
+              <li>
+                <PhotoCard image={image} tilt={tilts[imageIndex % tilts.length]} pinned={imageIndex % 3 === 1} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem 0.1rem 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  @media (min-width: 900px) {
+    .tabs {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
+  .tab {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: var(--tap-size);
+    padding: 0.35rem 1rem;
+    border: 1.5px solid var(--color-lilac);
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    scroll-snap-align: start;
+  }
+  .tab[aria-selected='true'] {
+    border-color: var(--color-plum);
+    background: var(--color-plum);
+    color: var(--color-on-plum);
+  }
+  .tab__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--color-beige);
+    color: var(--color-ink);
+    font-size: 0.8rem;
+    line-height: 1;
+  }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem 1rem;
+    margin: 0;
+    padding: 0.75rem 0.25rem 0;
+    list-style: none;
+  }
+  @media (min-width: 700px) {
+    .photo-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .photo-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .tab-panel__empty {
+    padding: 2rem;
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    text-align: center;
+    color: var(--color-muted);
+  }
+</style>

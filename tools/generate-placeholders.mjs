@@ -11,25 +11,30 @@ const settings = JSON.parse(fs.readFileSync(path.join(root, 'src/config/settings
 const force = process.argv.includes('--force');
 const PER_CATEGORY = 12;
 
+// ألوان الهوية (نفس src/styles/tokens.css)
 const C = {
-  paper: '#F5F1E8',
-  ink: '#14213D',
-  ink2: '#24365E',
-  gold: '#E3B23C',
-  cork: '#C79A6B',
-  sky: '#8DA9C4',
+  paper: '#FAF3EE',
+  plum: '#7E5A8E',
+  plumDark: '#5E3F6E',
+  plumSoft: '#B99CC4',
+  lilac: '#E9DCEC',
+  mint: '#D3E6E1',
+  blush: '#F3E3E6',
+  beige: '#E9D3BF',
+  pin: '#D8B393',
+  ink: '#3B2A47',
 };
 
 // أزواج ألوان (خلفية، لون الرسم، لون النص)
 const palettes = [
-  [C.ink, C.gold, C.paper],
-  [C.sky, C.ink, C.ink],
-  [C.paper, C.ink2, C.ink],
-  [C.cork, C.paper, C.ink],
-  [C.ink2, C.sky, C.paper],
-  [C.gold, C.ink, C.ink],
-  ['#E9E1CF', C.cork, C.ink],
-  ['#DCE5EE', C.ink2, C.ink],
+  [C.plum, C.beige, C.paper],
+  [C.lilac, C.plum, C.ink],
+  [C.paper, C.plumSoft, C.plumDark],
+  [C.mint, C.plumDark, C.ink],
+  [C.plumDark, C.plumSoft, C.paper],
+  [C.blush, C.plum, C.ink],
+  [C.beige, C.plumDark, C.ink],
+  [C.plumSoft, C.paper, C.ink],
 ];
 
 const texts = {

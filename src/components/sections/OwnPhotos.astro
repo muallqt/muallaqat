@@ -1,0 +1,164 @@
+---
+// الصور الخاصة: العميل يحدد عددها لكل حجم فقط، ويرسلها في واتساب. التفاعل في src/scripts/own-photos.ts
+import settings from '../../config/settings.json';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="own-photos" id="own" aria-labelledby="own-title">
+  <SectionHeading
+    id="own-title"
+    eyebrow="الخطوة الثالثة (اختياري)"
+    title="صوري الخاصة"
+    text="تريد صورة لك أو لعائلتك أو لأصدقائك ضمن ستيكراتك؟ حدّد عددها وحجمها هنا."
+  />
+
+  <div class="own-photos__card">
+    <label class="switch">
+      <input type="checkbox" data-own-toggle />
+      <span class="switch__track" aria-hidden="true"></span>
+      <span>سأضيف صوراً خاصة بي</span>
+    </label>
+
+    <p class="note">
+      <Icon name="lock" />
+      <span>لن نطلب رفع صورك على الموقع حفاظاً على خصوصيتك، سترسلها لنا مباشرة في واتساب.</span>
+    </p>
+
+    <div class="own-photos__sizes" data-own-sizes hidden>
+      {
+        settings.sizes.map((size) => (
+          <div class="own-row">
+            <div class="own-row__label" id={`own-label-${size.id}`}>
+              <strong>{size.name}</strong>
+              <span class="hint">
+                {size.paper} · <bdi dir="ltr">{size.widthCm} × {size.heightCm}</bdi> سم
+              </span>
+            </div>
+            <div class="stepper" role="group" aria-labelledby={`own-label-${size.id}`}>
+              <button type="button" class="stepper__button" data-own-change="-1" data-size={size.id} aria-label={`إنقاص الصور الخاصة بحجم ${size.name}`}>
+                <Icon name="minus" />
+              </button>
+              <output class="stepper__value" data-own-count={size.id}>0</output>
+              <button type="button" class="stepper__button" data-own-change="1" data-size={size.id} aria-label={`زيادة الصور الخاصة بحجم ${size.name}`}>
+                <Icon name="plus" />
+              </button>
+            </div>
+          </div>
+        ))
+      }
+      <p class="own-photos__message" data-own-message role="status"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .own-photos__card {
+    display: grid;
+    gap: 1rem;
+    max-width: 40rem;
+    padding: 1.2rem;
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+  }
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--tap-size);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .switch__track {
+    position: relative;
+    flex: none;
+    width: 50px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--color-plum-soft);
+    transition: background 0.2s;
+  }
+  .switch__track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-paper);
+    box-shadow: 0 1px 3px rgba(59, 42, 71, 0.35);
+    transition: transform 0.2s;
+  }
+  .switch input:checked + .switch__track {
+    background: var(--color-plum);
+  }
+  .switch input:checked + .switch__track::after {
+    transform: translateX(-22px);
+  }
+  .switch input:focus-visible + .switch__track {
+    outline: 3px solid var(--color-plum);
+    outline-offset: 3px;
+  }
+  .own-photos__sizes {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .own-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed var(--color-lilac);
+  }
+  .own-row__label {
+    display: grid;
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border-radius: 999px;
+    background: var(--color-cream);
+  }
+  .stepper__button {
+    display: grid;
+    place-items: center;
+    width: var(--tap-size);
+    height: var(--tap-size);
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-paper);
+    color: var(--color-plum-dark);
+    box-shadow: 0 1px 3px rgba(59, 42, 71, 0.2);
+    cursor: pointer;
+  }
+  .stepper__button:hover {
+    background: var(--color-lilac);
+  }
+  .stepper__button :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .stepper__value {
+    min-width: 2rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .own-photos__message {
+    margin: 0;
+    min-height: 1.5em;
+    font-size: 0.92rem;
+    color: var(--color-danger);
+  }
+</style>

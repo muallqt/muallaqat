@@ -1,0 +1,270 @@
+---
+// اختيار نوع الطلب: لوحة واحدة أو طلب جماعي (مع قائمة الأشخاص)،
+// وشريط الدعوة الذي يظهر لمن فتح رابطاً أرسله له صديقه.
+// التفاعل في src/scripts/group-panel.ts و src/scripts/invite.ts
+import settings from '../../config/settings.json';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+
+const { discountPercent, minBoards } = settings.groupOrder;
+const discountLabel = discountPercent > 0 ? `خصم ${discountPercent}% من ${minBoards} لوحات` : 'لوحات الشلة في رسالة واحدة';
+---
+
+<section class="order-mode" id="order-mode" aria-labelledby="order-mode-title">
+  <div class="invite-banner" data-invite-banner hidden>
+    <span class="invite-banner__icon"><Icon name="users" /></span>
+    <div>
+      <strong data-invite-title></strong>
+      <p data-invite-text></p>
+    </div>
+    <button type="button" class="text-button" data-invite-exit>خروج من الدعوة</button>
+  </div>
+
+  <div data-mode-chooser>
+    <SectionHeading id="order-mode-title" eyebrow="قبل أن تبدأ" title="لوحة لك أو للشلة؟" />
+
+    <fieldset class="mode-switch">
+      <legend class="sr-only">نوع الطلب</legend>
+      <label class="mode-option">
+        <input type="radio" name="order-mode" value="single" class="sr-only" checked />
+        <Icon name="user" />
+        <span><strong>لوحة واحدة</strong><small>لك أو كهدية</small></span>
+      </label>
+      <label class="mode-option">
+        <input type="radio" name="order-mode" value="group" class="sr-only" />
+        <Icon name="users" />
+        <span><strong>طلب جماعي</strong><small>{discountLabel}</small></span>
+      </label>
+    </fieldset>
+
+    <div class="group-panel" data-group-panel hidden>
+      <p class="hint">أضف اسم كل شخص، ثم صمّم لوحته هنا بنفسك، أو أرسل له رابطاً ليختار صوره من جواله ويرجّع لك تصميمه.</p>
+      <div class="field group-panel__organizer">
+        <label for="organizer-name">اسمك <span class="hint">(يظهر لصحابك في الدعوة)</span></label>
+        <input id="organizer-name" type="text" maxlength="30" autocomplete="name" data-organizer-name />
+      </div>
+      <ul class="group-list" data-group-list></ul>
+      <form class="group-add" data-group-add>
+        <label for="member-name" class="sr-only">اسم الشخص</label>
+        <input id="member-name" name="memberName" maxlength="30" placeholder="اسم الشخص، مثلاً: نورة" autocomplete="off" />
+        <button type="submit" class="button button--small"><Icon name="plus" /> أضف</button>
+      </form>
+      <p class="group-message" data-group-message role="status"></p>
+      <button type="button" class="button button--outline button--small" data-group-copy>
+        <Icon name="copy" /> كرّر اللوحة الحالية للكل
+      </button>
+      <p class="note">
+        <Icon name="info" />
+        <span>عندما يرجّع لك أحد تصميمه في واتساب، افتح الرابط من نفس المتصفح الذي بدأت فيه الطلب حتى تنضاف لوحته هنا.</span>
+      </p>
+    </div>
+  </div>
+
+  <p class="editing-chip" data-editing-chip hidden>
+    <Icon name="edit" /> <span>تصمّم الآن: <strong data-editing-name></strong></span>
+  </p>
+</section>
+
+<template id="group-member-template">
+  <li class="group-member">
+    <button type="button" class="group-member__select" data-member-select>
+      <span class="group-member__name" data-member-name></span>
+      <span class="group-member__status" data-member-status></span>
+    </button>
+    <a class="icon-button" data-member-invite target="_blank" rel="noopener noreferrer">
+      <Icon name="send" />
+    </a>
+    <button type="button" class="icon-button" data-member-remove>
+      <Icon name="trash" />
+    </button>
+  </li>
+</template>
+
+<style>
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .mode-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 72px;
+    padding: 0.8rem 1rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+    cursor: pointer;
+  }
+  .mode-option :global(svg) {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    color: var(--color-plum);
+  }
+  .mode-option span {
+    display: grid;
+    line-height: 1.4;
+  }
+  .mode-option small {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+  }
+  .mode-option:has(input:checked) {
+    border-color: var(--color-plum);
+    background: var(--color-blush);
+  }
+  .mode-option:has(input:focus-visible) {
+    outline: 3px solid var(--color-plum);
+    outline-offset: 3px;
+  }
+
+  .group-panel {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 1.1rem;
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+  }
+  .group-panel > .hint {
+    margin: 0;
+  }
+  .group-panel__organizer {
+    max-width: 22rem;
+    margin: 0;
+  }
+  .group-panel > .button {
+    justify-self: start;
+  }
+  .group-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :global(.group-member) {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  :global(.group-member__select) {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0.4rem 0.9rem;
+    border: 1.5px solid var(--color-lilac);
+    border-radius: var(--radius-sm);
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  :global(.group-member__select[aria-pressed='true']) {
+    border-color: var(--color-plum);
+    background: var(--color-blush);
+  }
+  :global(.group-member__name) {
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :global(.group-member__status) {
+    flex: none;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--color-cream-deep);
+    font-size: 0.82rem;
+    color: var(--color-muted);
+  }
+  :global(.group-member__status[data-ready='true']) {
+    background: var(--color-mint);
+    color: var(--color-ink);
+  }
+  .group-add {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .group-add input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0.5rem 0.85rem;
+    border: 1.5px solid var(--color-plum-soft);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+  }
+  .group-message {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: 0.92rem;
+  }
+  .group-message:empty {
+    display: none;
+  }
+
+  .invite-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius);
+    background: var(--color-mint);
+  }
+  .invite-banner__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-paper);
+    color: var(--color-plum-dark);
+  }
+  .invite-banner__icon :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+  .invite-banner div {
+    flex: 1;
+  }
+  .invite-banner p {
+    margin: 0.2rem 0 0;
+    font-size: 0.95rem;
+  }
+
+  .editing-chip {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 1.25rem 0 0;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    background: var(--color-plum);
+    color: var(--color-on-plum);
+    box-shadow: var(--shadow-soft);
+  }
+  .editing-chip :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+</style>

@@ -1,0 +1,40 @@
+/* الهوية البصرية: الألوان والخطوط والمسافات.
+   لتغيير لون في الموقع كله، غيّره هنا فقط.
+   كل ألوان النص تحقق تباين 4.5:1 على الأقل مع الخلفية الكريمية. */
+
+:root {
+  /* الخلفيات */
+  --color-cream: #faf3ee;
+  --color-cream-deep: #f2e6df;
+  --color-paper: #fffcfa;
+  --color-blush: #f3e3e6;
+  --color-lilac: #e9dcec;
+  --color-mint: #d3e6e1;
+
+  /* البنفسجي الأساسي ولمسات الدبوس */
+  --color-plum: #7e5a8e;
+  --color-plum-dark: #5e3f6e;
+  --color-plum-soft: #b99cc4;
+  --color-beige: #e9d3bf;
+  --color-pin: #d8b393;
+
+  /* النصوص */
+  --color-ink: #3b2a47;
+  --color-muted: #6b5876;
+  --color-on-plum: #fff8f3;
+
+  /* حالات */
+  --color-danger: #9b3b3b;
+  --color-whatsapp: #1f6e43;
+
+  --font-display: 'El Messiri', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', Tahoma, 'Segoe UI', sans-serif;
+
+  --radius-lg: 24px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow-soft: 0 10px 30px -14px rgba(94, 63, 110, 0.35);
+  --shadow-hang: 0 12px 18px -10px rgba(59, 42, 71, 0.4), 0 2px 4px rgba(59, 42, 71, 0.1);
+  --container: 1180px;
+  --tap-size: 44px;
+}

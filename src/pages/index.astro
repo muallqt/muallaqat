@@ -1,147 +1,89 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
-import HowItWorks from '../components/HowItWorks.astro';
-import Boards from '../components/Boards.astro';
-import Library from '../components/Library.astro';
-import OwnPhotos from '../components/OwnPhotos.astro';
-import OrderPanel from '../components/OrderPanel.astro';
-import Faq from '../components/Faq.astro';
-import Footer from '../components/Footer.astro';
+// الصفحة الرئيسية: تجمع الأقسام فقط. كل قسم في ملفه داخل src/components
+import settings from '../config/settings.json';
+import site from '../data/site.json';
+import { assertValidSettings } from '../lib/settings-check.js';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import Hero from '../components/sections/Hero.astro';
+import HowItWorks from '../components/sections/HowItWorks.astro';
+import OrderMode from '../components/sections/OrderMode.astro';
+import BoardPicker from '../components/sections/BoardPicker.astro';
+import PhotoLibrary from '../components/sections/PhotoLibrary.astro';
+import OwnPhotos from '../components/sections/OwnPhotos.astro';
+import GroupPromo from '../components/sections/GroupPromo.astro';
+import Faq from '../components/sections/Faq.astro';
+import OrderPanel from '../components/order/OrderPanel.astro';
+import SizeDialog from '../components/order/SizeDialog.astro';
+import OrderDialog from '../components/order/OrderDialog.astro';
+import Toast from '../components/order/Toast.astro';
 
-const title = 'معلّقات | لوحات أحلامك كولاج على إطار أو كانفاس — صنعاء';
-const description =
-  'اختر صوراً تشبه أحلامك وأهدافك من مكتبة معلّقات، ونطبعها ونلصقها لك كولاجاً على إطار أو كانفاس، مع توصيل داخل صنعاء. اطلب بسهولة عبر واتساب.';
+assertValidSettings(settings);
 ---
 
-<Layout title={title} description={description}>
-  <header class="site-header">
-    <div class="container head">
-      <a href="#top" class="logo" aria-label="معلّقات — إلى أعلى الصفحة">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <circle cx="16" cy="3.5" r="2.2" fill="#E3B23C"></circle>
-          <path d="M16 4 L7 12 M16 4 L25 12" stroke="#C79A6B" stroke-width="1.4" fill="none"></path>
-          <rect x="5" y="11" width="22" height="19" rx="2" fill="#14213D"></rect>
-          <rect x="8.5" y="14.5" width="15" height="12" fill="#F5F1E8"></rect>
-          <rect x="10" y="16" width="6" height="7.5" fill="#8DA9C4" transform="rotate(-6 13 19.75)"></rect>
-          <rect x="16" y="17" width="6" height="7.5" fill="#E3B23C" transform="rotate(5 19 20.75)"></rect>
-        </svg>
-        <span>معلّقات</span>
-      </a>
-      <nav aria-label="التنقل الرئيسي">
-        <ul>
-          <li><a href="#how">كيف تعمل</a></li>
-          <li><a href="#boards">اللوحات</a></li>
-          <li><a href="#library">المكتبة</a></li>
-          <li><a href="#faq">الأسئلة</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+<BaseLayout title={site.seo.title} description={site.seo.description} imageAlt={site.seo.imageAlt}>
+  <SiteHeader />
 
   <main id="main">
     <Hero />
     <HowItWorks />
 
     <section class="section builder" aria-label="صمّم لوحتك">
-      <div class="container builder-grid">
-        <div class="builder-main">
-          <Boards />
-          <Library />
+      <div class="container builder__grid">
+        <div class="builder__steps">
+          <OrderMode />
+          <BoardPicker />
+          <PhotoLibrary />
           <OwnPhotos />
         </div>
-        <div class="builder-side">
+        <div class="builder__summary">
           <OrderPanel />
         </div>
       </div>
     </section>
 
+    <GroupPromo />
     <Faq />
   </main>
-  <Footer />
-</Layout>
+
+  <SiteFooter />
+  <SizeDialog />
+  <OrderDialog />
+  <Toast />
+</BaseLayout>
 
 <script>
-  import '../scripts/app';
+  import { startApp } from '../scripts/main';
+  startApp();
 </script>
 
 <style>
-  .site-header {
-    padding-top: 0.75rem;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    text-decoration: none;
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 700;
-  }
-  .logo svg {
-    width: 34px;
-    height: 34px;
-  }
-  nav ul {
-    display: none;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    gap: 0.25rem;
-  }
-  @media (min-width: 720px) {
-    nav ul {
-      display: flex;
-    }
-  }
-  nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 0.8rem;
-    border-radius: 999px;
-    text-decoration: none;
-    color: var(--ink);
-    font-weight: 600;
-  }
-  nav a:hover {
-    background: var(--paper-2);
-  }
-
   .builder {
-    padding-top: clamp(2.5rem, 6vw, 4rem);
+    padding-top: clamp(1rem, 4vw, 2rem);
   }
-  .builder-grid {
+  .builder__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
-  .builder-main {
+  .builder__steps {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(3rem, 7vw, 4.5rem);
-    min-width: 0;
+  }
+  .builder__steps > :global(*) {
+    scroll-margin-top: 1rem;
   }
   @media (min-width: 1024px) {
-    .builder-grid {
+    .builder__grid {
       grid-template-columns: minmax(0, 1fr) 320px;
       align-items: start;
       gap: 2.5rem;
     }
-    .builder-side {
+    .builder__summary {
       position: sticky;
       top: 1.25rem;
     }
-  }
-  :global(.block) {
-    scroll-margin-top: 1rem;
   }
 </style>

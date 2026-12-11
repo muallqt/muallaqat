@@ -1,0 +1,59 @@
+---
+import settings from '../../config/settings.json';
+import site from '../../data/site.json';
+import { whatsappUrl } from '../../lib/message.js';
+import Icon from '../ui/Icon.astro';
+import Logo from '../ui/Logo.astro';
+
+const contactUrl = whatsappUrl(settings.whatsappNumber, site.footer.contactMessage);
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <Logo size="large" />
+      <p class="site-footer__tagline">{site.hero.tagline}</p>
+      <p class="site-footer__place"><Icon name="pin" /> {site.footer.place}</p>
+    </div>
+    <a class="button button--whatsapp" href={contactUrl} target="_blank" rel="noopener noreferrer">
+      <Icon name="whatsapp" />
+      {site.footer.contactCta}
+    </a>
+  </div>
+  <p class="site-footer__copy">© {new Date().getFullYear()} معلّقات</p>
+</footer>
+
+<style>
+  .site-footer {
+    padding: 3rem 0 1.25rem;
+    background: var(--color-lilac);
+  }
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .site-footer__tagline {
+    margin: 0.75rem 0 0.4rem;
+    color: var(--color-plum-dark);
+  }
+  .site-footer__place {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .site-footer__place :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .site-footer__copy {
+    margin: 2rem 0 0;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+</style>

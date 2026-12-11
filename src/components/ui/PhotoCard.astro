@@ -1,0 +1,115 @@
+---
+// بطاقة صورة في المكتبة: صورة مثبتة بدبوس، ورمزها تحتها، وعلامة ✓ مع الحجم عند اختيارها.
+// الضغط عليها يفتح نافذة اختيار الحجم (src/scripts/size-dialog.ts).
+import { Picture } from 'astro:assets';
+import type { LibraryImage } from '../../lib/library';
+
+interface Props {
+  image: LibraryImage;
+  tilt: number;
+  pinned: boolean;
+}
+const { image, tilt, pinned } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['photo-card', { pinned }]}
+  data-image-code={image.code}
+  aria-pressed="false"
+  aria-label={`صورة ${image.code}، اضغط لاختيار الحجم`}
+  style={`--tilt:${tilt}deg`}
+>
+  <span class="photo-slot photo-card__photo">
+    <Picture
+      src={image.src}
+      alt=""
+      formats={['avif', 'webp']}
+      widths={[220, 360]}
+      sizes="(min-width: 1100px) 190px, (min-width: 700px) 30vw, 46vw"
+      quality={72}
+      loading="lazy"
+      decoding="async"
+      onload="this.classList.add('is-loaded')"
+      onerror="this.classList.add('is-loaded')"
+    />
+  </span>
+  <span class="photo-card__code">{image.code}</span>
+  <span class="photo-card__chosen" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.5 12.5l5 5L19.5 7"></path>
+    </svg>
+    <span data-chosen-size></span>
+  </span>
+</button>
+
+<style>
+  .photo-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 6px 6px 30px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--color-paper);
+    color: inherit;
+    font: inherit;
+    box-shadow: var(--shadow-hang);
+    transform: rotate(var(--tilt));
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .photo-card:hover {
+    transform: rotate(0deg) translateY(-3px);
+  }
+  .photo-card__photo {
+    display: block;
+    aspect-ratio: 3 / 4;
+    border-radius: 2px;
+  }
+  .photo-card :global(picture) {
+    display: contents;
+  }
+  .photo-card__code {
+    position: absolute;
+    bottom: 4px;
+    inset-inline: 0;
+    direction: ltr;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    color: var(--color-plum-dark);
+  }
+  .photo-card__chosen {
+    position: absolute;
+    top: 12px;
+    inset-inline-start: 12px;
+    z-index: 3;
+    display: none;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.6rem 0.15rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-plum);
+    color: var(--color-on-plum);
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(59, 42, 71, 0.35);
+  }
+  .photo-card__chosen svg {
+    width: 16px;
+    height: 16px;
+  }
+  .photo-card[aria-pressed='true'] {
+    outline: 3px solid var(--color-plum);
+    outline-offset: -3px;
+  }
+  .photo-card[aria-pressed='true'] .photo-card__chosen {
+    display: inline-flex;
+  }
+  .photo-card[aria-pressed='true'] .photo-card__code {
+    background: var(--color-lilac);
+  }
+</style>

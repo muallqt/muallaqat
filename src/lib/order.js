@@ -16,6 +16,7 @@ export const MAX_NAME_LENGTH = 30;
 export const MAX_NOTES_LENGTH = 500;
 export const OWN_BOARD_NAME = 'لوحتي';
 
+/** @returns {import('./types').Order} */
 export function emptyOrder() {
   return {
     mode: 'single',
@@ -26,6 +27,7 @@ export function emptyOrder() {
   };
 }
 
+/** @param {import('./types').Order} order @returns {import('./types').Member} */
 export function activeMember(order) {
   return order.members.find((member) => member.id === order.activeId) ?? order.members[0];
 }
@@ -39,6 +41,11 @@ export function readyMembers(order, settings) {
   return orderMembers(order).filter((member) => isDesignReady(member.design, settings));
 }
 
+/**
+ * @param {import('./types').Order} order
+ * @param {(design: import('./types').Design) => import('./types').Design} change
+ * @returns {import('./types').Order}
+ */
 export function updateActiveDesign(order, change) {
   const active = activeMember(order);
   return {
@@ -100,7 +107,10 @@ export function importMemberDesign(order, rawName, design) {
   };
 }
 
-/** تنظيف طلب محفوظ (قد يكون قديماً أو معدّلاً يدوياً) */
+/**
+ * تنظيف طلب محفوظ (قد يكون قديماً أو معدّلاً يدوياً)
+ * @returns {import('./types').Order}
+ */
 export function sanitizeOrder(raw, settings, knownImageCodes) {
   const order = emptyOrder();
   if (!raw || typeof raw !== 'object') return order;

@@ -1,0 +1,88 @@
+---
+import site from '../../data/site.json';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+---
+
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <SectionHeading id="how-title" eyebrow="ببساطة" title="كيف تعمل؟" text="من اختيار الصور حتى تعليق لوحتك." />
+    <ol class="steps">
+      {
+        site.steps.map((step, index) => (
+          <li class="step">
+            <span class="step__icon">
+              <Icon name={step.icon} />
+            </span>
+            <span class="step__number" aria-hidden="true">{index + 1}</span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 560px) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1000px) {
+    .steps {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+  .step {
+    position: relative;
+    padding: 1.4rem 1.1rem 1.1rem;
+    border-radius: var(--radius);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+    text-align: center;
+  }
+  .step__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-lilac);
+    color: var(--color-plum-dark);
+  }
+  .step:nth-child(even) .step__icon {
+    background: var(--color-mint);
+  }
+  .step__icon :global(svg) {
+    width: 34px;
+    height: 34px;
+  }
+  .step__number {
+    position: absolute;
+    top: 0.75rem;
+    inset-inline-end: 1rem;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--color-plum-soft);
+  }
+  h3 {
+    margin-bottom: 0.25rem;
+  }
+  p {
+    margin: 0;
+    font-size: 0.96rem;
+    color: var(--color-muted);
+  }
+</style>

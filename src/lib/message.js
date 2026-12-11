@@ -1,9 +1,9 @@
 // نصوص رسائل واتساب وروابطها.
 import { countOwnPhotos } from './design.js';
 import { findBoard, fillPercent } from './fill.js';
-import { formatPercent, formatPrice } from './format.js';
+import { cleanText, formatPercent, formatPrice } from './format.js';
 import { parseCode, sortCodes } from './image-code.js';
-import { activeMember, readyMembers } from './order.js';
+import { activeMember, readyMembers, MAX_NAME_LENGTH, MAX_NOTES_LENGTH } from './order.js';
 import { boardPrice, orderTotals } from './pricing.js';
 
 /** إذا زادت صور المكتبة في لوحة عن هذا العدد تُكتب الأرقام سطراً واحداً لكل قسم */
@@ -57,8 +57,10 @@ export function describeDesign(design, settings) {
 
 function customerLines(order) {
   const lines = [];
-  if (order.customerName) lines.push(`الاسم: ${order.customerName}`);
-  if (order.notes) lines.push(`ملاحظات: ${order.notes}`);
+  const name = cleanText(order.customerName, MAX_NAME_LENGTH);
+  const notes = cleanText(order.notes, MAX_NOTES_LENGTH, { multiline: true });
+  if (name) lines.push(`الاسم: ${name}`);
+  if (notes) lines.push(`ملاحظات: ${notes}`);
   return lines;
 }
 
