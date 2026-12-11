@@ -8,7 +8,7 @@
 
 - موقع ثابت بالكامل (Astro 7)، بدون خادم ولا قاعدة بيانات.
 - البيع والدفع والتوصيل في واتساب؛ الموقع يجهّز الطلب فقط.
-- النشر على **GitHub Pages** تلقائياً مع كل تعديل.
+- النشر على **Cloudflare** تلقائياً مع كل تعديل.
 
 > صاحب المتجر (غير مبرمج): ابدأ من **[دليل-التعديل.md](دليل-التعديل.md)**.
 
@@ -21,7 +21,7 @@
 - [كيف تتحرك البيانات](#كيف-تتحرك-البيانات)
 - [الإعدادات](#الإعدادات)
 - [الطلب الجماعي](#الطلب-الجماعي)
-- [النشر على GitHub Pages](#النشر-على-github-pages)
+- [النشر على Cloudflare](#النشر-على-cloudflare)
 - [الاختبارات والجودة](#الاختبارات-والجودة)
 - [الأمان والخصوصية](#الأمان-والخصوصية)
 
@@ -90,7 +90,8 @@ src/
 tools/                     سكربتات المطوّر (صور مؤقتة، أيقونات، استخراج الشعار) — لا تُنشر
 tests/                     اختبارات lib/
 public/                    ملفات تُنسخ كما هي: الأيقونات، og.jpg، robots.txt
-.github/workflows/         النشر التلقائي على GitHub Pages
+.github/workflows/         فحص تلقائي (بناء + اختبارات)
+wrangler.jsonc             إعداد النشر على Cloudflare
 ```
 
 **القاعدة:** `lib/` لا يعرف شيئاً عن الصفحة، `scripts/` لا يحسب شيئاً بنفسه بل يستدعي `lib/`، و`components/` للشكل فقط. النصوص والإعدادات خارج الكود تماماً.
@@ -130,7 +131,7 @@ Design = { boardId, items: { 'ST-07': 'large' }, ownPhotos: { small: 2 } }
 
 | المفتاح | المعنى |
 |---|---|
-| `siteUrl` | رابط الموقع الكامل. يحدد `site` و`base` في `astro.config.mjs` (مثلاً `https://user.github.io/muallaqat` ← المسار `/muallaqat/`) |
+| `siteUrl` | رابط الموقع الكامل. يحدد `site` و`base` في `astro.config.mjs` (مثلاً `https://muallaqat.shahdaziz44.workers.dev` ← المسار `/`؛ ولو كان للرابط مسار مثل `/muallaqat` يُبنى الموقع داخله) |
 | `whatsappNumber` | رقم المتجر بالصيغة الدولية بدون + (حالياً مؤقت `967789159057`) |
 | `currency` | «ريال» |
 | `maxFillPercent` | الحد الأقصى للامتلاء (130 يسمح بتداخل الصور) |
@@ -160,16 +161,15 @@ Design = { boardId, items: { 'ST-07': 'large' }, ownPhotos: { small: 2 } }
 
 ---
 
-## النشر على GitHub Pages
+## النشر على Cloudflare
 
-الخطوات التفصيلية لصاحب المتجر في [دليل-التعديل.md](دليل-التعديل.md#6-رفع-الموقع-على-github-pages). باختصار:
+الموقع: **https://muallaqat.shahdaziz44.workers.dev**. الخطوات لصاحب المتجر في [دليل-التعديل.md](دليل-التعديل.md#6-أين-الموقع-وكيف-يُنشر).
 
-1. ارفع المشروع لمستودع على GitHub (اسم المستودع = آخر جزء من `siteUrl`، مثل `muallaqat`).
-2. حدّث `siteUrl` إلى `https://<اسم-الحساب>.github.io/<اسم-المستودع>`.
-3. في المستودع: **Settings ← Pages ← Source: GitHub Actions**.
-4. كل push على `main` أو `master` يشغّل `.github/workflows/deploy.yml`: `npm ci` ← `npm test` ← `npm run build` ← نشر `dist/`.
+- Cloudflare Workers مربوط بالمستودع (Workers Builds): كل push على `master` ← `npm run build` ← `npx wrangler deploy`، و`wrangler.jsonc` ينشر `dist/` كملفات ثابتة.
+- GitHub Actions (`.github/workflows/check.yml`) يبني ويشغّل الاختبارات فقط، ولا ينشر.
+- لماذا ليس GitHub Pages: روابط `github.io` محجوبة على شبكات اليمن.
 
-**دومين خاص:** أضفه من Settings ← Pages ← Custom domain، وضع ملف `public/CNAME` فيه الدومين، وغيّر `siteUrl` إلى `https://الدومين` (فيصبح المسار `/`).
+**دومين خاص:** Workers & Pages ← muallaqat ← Domains ← Add Domain، ثم غيّر `siteUrl` إلى `https://الدومين`.
 
 ---
 

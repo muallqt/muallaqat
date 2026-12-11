@@ -2,8 +2,8 @@
 import { defineConfig } from 'astro/config';
 import settings from './src/config/settings.json' with { type: 'json' };
 
-// رابط الموقع من الإعدادات، مثل https://username.github.io/muallaqat
-// على GitHub Pages يكون الموقع داخل مجلد (/muallaqat)، ومع دومين خاص يكون في الجذر (/).
+// رابط الموقع من الإعدادات، مثل https://muallaqat.shahdaziz44.workers.dev
+// إذا كان للرابط مسار (مثل /muallaqat) يُبنى الموقع داخله، وإلا ففي الجذر (/).
 const siteUrl = new URL(settings.siteUrl);
 
 export default defineConfig({

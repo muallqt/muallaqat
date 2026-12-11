@@ -13,7 +13,7 @@ export function findSettingsProblems(settings) {
   try {
     new URL(settings.siteUrl);
   } catch {
-    problems.push('رابط الموقع "siteUrl" غير صحيح، مثال: https://username.github.io/muallaqat');
+    problems.push('رابط الموقع "siteUrl" غير صحيح، مثال: https://muallaqat.shahdaziz44.workers.dev');
   }
   if (!isPositiveNumber(settings.maxFillPercent)) problems.push('"maxFillPercent" يجب أن يكون رقماً أكبر من صفر');
   if (typeof settings.groupOrder?.discountPercent !== 'number' || settings.groupOrder.discountPercent < 0 || settings.groupOrder.discountPercent >= 100) {
