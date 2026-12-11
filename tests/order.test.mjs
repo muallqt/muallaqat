@@ -98,3 +98,13 @@ test('رقم التواصل: أرقام فقط، والأرقام العربية
   assert.equal(cleanPhone('+967<b>77</b>'), '+96777');
   assert.equal(cleanPhone(null), '');
 });
+
+test('الاسم والرقم والعنوان مطلوبة بالترتيب', async () => {
+  const { findMissingContact } = await import('../src/lib/order.js');
+  const full = { ...emptyOrder(), customerName: 'سارة', customerPhone: '777 123 456', customerAddress: 'حدة' };
+  assert.equal(findMissingContact(full), null);
+  assert.equal(findMissingContact({ ...full, customerName: '  ' }).field, 'name');
+  assert.equal(findMissingContact({ ...full, customerPhone: '7771' }).field, 'phone');
+  assert.equal(findMissingContact({ ...full, customerPhone: '٧٧٧١٢٣٤٥٦' }), null);
+  assert.equal(findMissingContact({ ...full, customerAddress: '' }).field, 'address');
+});

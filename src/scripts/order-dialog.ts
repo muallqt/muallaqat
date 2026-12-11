@@ -9,6 +9,7 @@ import { buildOrderMessage, buildReturnMessage, whatsappShareUrl, whatsappUrl } 
 import {
   activeMember,
   cleanPhone,
+  findMissingContact,
   MAX_ADDRESS_LENGTH,
   MAX_NAME_LENGTH,
   MAX_NOTES_LENGTH,
@@ -25,7 +26,8 @@ import type { OrderStore } from './store';
 import { showToast } from './toast';
 
 /** سبب منع الإرسال، أو نص فارغ إذا كان الطلب جاهزاً */
-function findOrderProblem(order: Order, invite: Invite | null): string {
+/** سبب يخص اللوحة نفسها، أو نص فارغ */
+function findDesignProblem(order: Order, invite: Invite | null): string {
   const { design } = activeMember(order);
   if (order.mode === 'group' && !invite) {
     return readyMembers(order, settings).length ? '' : 'لا توجد لوحة جاهزة بعد: كل لوحة تحتاج نوعاً وصورة واحدة على الأقل.';
@@ -34,6 +36,11 @@ function findOrderProblem(order: Order, invite: Invite | null): string {
   if (countPieces(design) === 0) return 'اختر صورة واحدة على الأقل من المكتبة أو أضف صورك الخاصة.';
   if (isOverLimit(fillPercent(design, settings), settings)) return 'الصور أكبر من مساحة اللوحة، صغّر بعضها أو أزل واحدة قبل الإرسال.';
   return '';
+}
+
+/** سبب منع الإرسال، أو نص فارغ إذا كان الطلب جاهزاً. الاسم والرقم والعنوان مطلوبة إلا لصديق يرجّع تصميمه */
+function findOrderProblem(order: Order, invite: Invite | null): string {
+  return findDesignProblem(order, invite) || (invite ? '' : (findMissingContact(order)?.message ?? ''));
 }
 
 function sendUrl(order: Order, invite: Invite | null) {
@@ -66,6 +73,7 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
   const addressInput = requireElement<HTMLInputElement>('#customer-address', dialog);
   const notesInput = requireElement<HTMLTextAreaElement>('#order-notes', dialog);
   const errorMessage = requireElement('[data-order-error]', dialog);
+  const contactInputs = { name: nameInput, phone: phoneInput, address: addressInput };
   const sendLink = requireElement<HTMLAnchorElement>('[data-send-link]', dialog);
 
   for (const element of queryAll('[data-invite-hidden]', dialog)) element.hidden = Boolean(invite);
@@ -161,6 +169,8 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
     if (problem) {
       event.preventDefault();
       errorMessage.textContent = problem;
+      const missing = invite || findDesignProblem(store.get(), invite) ? null : findMissingContact(store.get());
+      if (missing) contactInputs[missing.field].focus();
     }
   });
 

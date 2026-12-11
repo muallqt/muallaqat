@@ -23,6 +23,22 @@ export function cleanPhone(value) {
   return String(value ?? '').replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660)).replace(/[^\d+ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX_PHONE_LENGTH);
 }
 
+/** أقل عدد أرقام مقبول لرقم التواصل (رقم يمني محلي = 9 أرقام) */
+export const MIN_PHONE_DIGITS = 9;
+
+/**
+ * أول خانة ناقصة من بيانات العميل المطلوبة للإرسال، أو null إذا اكتملت.
+ * @returns {{ field: 'name' | 'phone' | 'address', message: string } | null}
+ */
+export function findMissingContact(order) {
+  if (!cleanText(order.customerName, MAX_NAME_LENGTH)) return { field: 'name', message: 'اكتب اسمك لإرسال الطلب.' };
+  if (cleanPhone(order.customerPhone).replace(/D/g, '').length < MIN_PHONE_DIGITS) {
+    return { field: 'phone', message: 'اكتب رقم تواصل صحيح (9 أرقام على الأقل) لإرسال الطلب.' };
+  }
+  if (!cleanText(order.customerAddress, MAX_ADDRESS_LENGTH)) return { field: 'address', message: 'اكتب عنوانك لإرسال الطلب.' };
+  return null;
+}
+
 /** @returns {import('./types').Order} */
 export function emptyOrder() {
   return {

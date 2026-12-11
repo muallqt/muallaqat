@@ -39,16 +39,16 @@ import Icon from '../ui/Icon.astro';
     <form class="order-dialog__form" data-order-form novalidate>
       <div data-invite-hidden>
         <div class="field">
-          <label for="customer-name">الاسم <span class="hint">(اختياري)</span></label>
-          <input id="customer-name" name="customerName" type="text" autocomplete="name" maxlength="30" />
+          <label for="customer-name">الاسم</label>
+          <input id="customer-name" name="customerName" type="text" autocomplete="name" maxlength="30" required />
         </div>
         <div class="field">
           <label for="customer-phone">رقم التواصل</label>
-          <input id="customer-phone" name="customerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="77X XXX XXX" />
+          <input id="customer-phone" name="customerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="77X XXX XXX" required />
         </div>
         <div class="field">
           <label for="customer-address">العنوان</label>
-          <input id="customer-address" name="customerAddress" type="text" autocomplete="street-address" maxlength="150" placeholder="الحي، الشارع، أقرب معلم" />
+          <input id="customer-address" name="customerAddress" type="text" autocomplete="street-address" maxlength="150" placeholder="الحي، الشارع، أقرب معلم" required />
         </div>
         <div class="field">
           <label for="order-notes">ملاحظات <span class="hint">(اختياري)</span></label>
