@@ -131,7 +131,7 @@ Design = { boardId, items: { 'ST-07': 'large' }, ownPhotos: { small: 2 } }
 
 | المفتاح | المعنى |
 |---|---|
-| `siteUrl` | رابط الموقع الكامل. يحدد `site` و`base` في `astro.config.mjs` (مثلاً `https://muallaqat.shahdaziz44.workers.dev` ← المسار `/`؛ ولو كان للرابط مسار مثل `/muallaqat` يُبنى الموقع داخله) |
+| `siteUrl` | رابط الموقع الكامل. يحدد `site` و`base` في `astro.config.mjs` (مثلاً `https://muallaqt.com` ← المسار `/`؛ ولو كان للرابط مسار مثل `/muallaqat` يُبنى الموقع داخله) |
 | `whatsappNumber` | رقم المتجر بالصيغة الدولية بدون + (حالياً مؤقت `967789159057`) |
 | `currency` | «ريال» |
 | `maxFillPercent` | الحد الأقصى للامتلاء (130 يسمح بتداخل الصور) |
@@ -163,7 +163,7 @@ Design = { boardId, items: { 'ST-07': 'large' }, ownPhotos: { small: 2 } }
 
 ## النشر على Cloudflare
 
-الموقع: **https://muallaqat.shahdaziz44.workers.dev**. الخطوات لصاحب المتجر في [دليل-التعديل.md](دليل-التعديل.md#6-أين-الموقع-وكيف-يُنشر).
+الموقع: **https://muallaqt.com**. الخطوات لصاحب المتجر في [دليل-التعديل.md](دليل-التعديل.md#6-أين-الموقع-وكيف-يُنشر).
 
 - Cloudflare Workers مربوط بالمستودع (Workers Builds): كل push على `master` ← `npm run build` ← `npx wrangler deploy`، و`wrangler.jsonc` ينشر `dist/` كملفات ثابتة.
 - GitHub Actions (`.github/workflows/check.yml`) يبني ويشغّل الاختبارات فقط، ولا ينشر.

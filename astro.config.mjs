@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import settings from './src/config/settings.json' with { type: 'json' };
 
-// رابط الموقع من الإعدادات، مثل https://muallaqat.shahdaziz44.workers.dev
+// رابط الموقع من الإعدادات، مثل https://muallaqt.com
 // إذا كان للرابط مسار (مثل /muallaqat) يُبنى الموقع داخله، وإلا ففي الجذر (/).
 const siteUrl = new URL(settings.siteUrl);
 
