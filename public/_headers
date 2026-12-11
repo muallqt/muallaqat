@@ -1,3 +1,0 @@
-# إعدادات Cloudflare Pages: تخزين الملفات الثابتة طويلاً في المتصفح (أسماؤها تتغير تلقائياً عند أي تعديل)
-/_astro/*
-  Cache-Control: public, max-age=31536000, immutable

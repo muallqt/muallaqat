@@ -1,110 +1,94 @@
-// يكتشف صور المكتبة تلقائياً من المجلدات: src/assets/library/<folder>/<رقم>.<jpg|jpeg|png|webp>
-// لا حاجة لتعديل أي كود عند إضافة صورة جديدة.
+// مكتبة الصور: تُكتشف تلقائياً وقت البناء من المجلدات
+//   src/assets/library/<folder>/<رقم>.<jpg|jpeg|png|webp>
+// لا حاجة لتعديل أي كود عند إضافة صورة أو حذفها.
 import type { ImageMetadata } from 'astro';
 import fs from 'node:fs';
 import path from 'node:path';
 import settings from '../config/settings.json';
-import { parseImageNumber, formatCode } from './order.js';
+import { formatCode, isSupportedImageFile, parseImageNumber } from './image-code.js';
 
-export type LibraryImage = {
-  id: string; // مثل ST-07
-  num: number;
-  file: string;
-  src: ImageMetadata;
-};
+export type LibraryImage = { code: string; number: number; file: string; src: ImageMetadata };
+export type LibraryCategory = { code: string; name: string; folder: string; images: LibraryImage[] };
 
-export type LibraryCategory = {
-  code: string;
-  name: string;
-  folder: string;
-  images: LibraryImage[];
-};
-
-const modules = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/library/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP,Jpg,Jpeg,Png,Webp}',
+const imageModules = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/library/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
   { eager: true },
 );
 
-let cached: LibraryCategory[] | null = null;
+const LIBRARY_DIR = path.join(process.cwd(), 'src/assets/library');
 
-function warnUnsupportedFiles() {
-  // تحذير وقت البناء إذا وُجدت ملفات بصيغ غير مدعومة داخل مجلدات المكتبة
-  try {
-    const base = path.join(process.cwd(), 'src/assets/library');
-    for (const folder of fs.readdirSync(base)) {
-      const dir = path.join(base, folder);
-      if (!fs.statSync(dir).isDirectory()) continue;
-      for (const f of fs.readdirSync(dir)) {
-        if (f.startsWith('.')) continue;
-        if (!/\.(jpe?g|png|webp)$/i.test(f)) {
-          console.warn(`[معلّقات] تحذير: الملف "${folder}/${f}" بصيغة غير مدعومة (المدعوم: jpg, jpeg, png, webp) — تم تجاهله.`);
-        }
+function warn(message: string) {
+  console.warn(`[معلّقات] تحذير: ${message}`);
+}
+
+/** تحذيرات تظهر في سجل البناء حتى يكتشف صاحب المتجر الأخطاء بسهولة */
+function warnAboutUnexpectedFiles() {
+  if (!fs.existsSync(LIBRARY_DIR)) return;
+  const knownFolders = new Set(settings.categories.map((category) => category.folder));
+  for (const folder of fs.readdirSync(LIBRARY_DIR)) {
+    const folderPath = path.join(LIBRARY_DIR, folder);
+    if (!fs.statSync(folderPath).isDirectory()) continue;
+    if (!knownFolders.has(folder)) warn(`المجلد "${folder}" غير موجود في قائمة الأقسام في settings.json — لن تظهر صوره.`);
+    for (const file of fs.readdirSync(folderPath)) {
+      if (!file.startsWith('.') && !isSupportedImageFile(file) && file !== 'README.md') {
+        warn(`الملف "${folder}/${file}" بصيغة غير مدعومة (المدعوم: jpg, jpeg, png, webp) — تم تجاهله.`);
       }
     }
-  } catch {
-    /* لا شيء */
   }
 }
+
+function groupImagesByFolder() {
+  const byFolder = new Map<string, { file: string; src: ImageMetadata }[]>();
+  for (const [modulePath, module] of Object.entries(imageModules)) {
+    const [folder, file] = modulePath.split('/').slice(-2);
+    if (!byFolder.has(folder)) byFolder.set(folder, []);
+    byFolder.get(folder)!.push({ file, src: module.default });
+  }
+  return byFolder;
+}
+
+function buildCategory(category: (typeof settings.categories)[number], files: { file: string; src: ImageMetadata }[]) {
+  const fileByNumber = new Map<number, string>();
+  const images: LibraryImage[] = [];
+  for (const { file, src } of files) {
+    const number = parseImageNumber(file);
+    if (number === null) {
+      warn(`اسم الملف "${category.folder}/${file}" ليس رقماً (مثال صحيح: 07.jpg) — تم تجاهله.`);
+      continue;
+    }
+    if (fileByNumber.has(number)) {
+      warn(`الرقم ${number} مكرر في "${category.folder}" (${fileByNumber.get(number)} و ${file}) — استُخدم الأول فقط.`);
+      continue;
+    }
+    fileByNumber.set(number, file);
+    images.push({ code: formatCode(category.code, number), number, file, src });
+  }
+  images.sort((a, b) => a.number - b.number);
+  return { ...category, images };
+}
+
+let cachedLibrary: LibraryCategory[] | null = null;
 
 export function getLibrary(): LibraryCategory[] {
-  if (cached) return cached;
-  warnUnsupportedFiles();
-
-  const byFolder = new Map<string, { file: string; src: ImageMetadata }[]>();
-  for (const [p, mod] of Object.entries(modules)) {
-    const parts = p.split('/');
-    const file = parts.pop()!;
-    const folder = parts.pop()!;
-    if (!byFolder.has(folder)) byFolder.set(folder, []);
-    byFolder.get(folder)!.push({ file, src: mod.default });
-  }
-
-  const known = new Set(settings.categories.map((c) => c.folder));
-  for (const folder of byFolder.keys()) {
-    if (!known.has(folder)) {
-      console.warn(`[معلّقات] تحذير: المجلد "${folder}" غير موجود في قائمة الأقسام في settings.json — لن تظهر صوره.`);
-    }
-  }
-
-  cached = settings.categories.map((cat) => {
-    const seen = new Map<number, string>();
-    const images: LibraryImage[] = [];
-    for (const { file, src } of byFolder.get(cat.folder) || []) {
-      const num = parseImageNumber(file);
-      if (num == null) {
-        console.warn(`[معلّقات] تحذير: اسم الملف "${cat.folder}/${file}" ليس رقماً (مثال صحيح: 07.jpg) — تم تجاهله.`);
-        continue;
-      }
-      if (seen.has(num)) {
-        console.warn(`[معلّقات] تحذير: الرقم ${num} مكرر في "${cat.folder}" (${seen.get(num)} و ${file}) — تم استخدام الأول فقط.`);
-        continue;
-      }
-      seen.set(num, file);
-      images.push({ id: formatCode(cat.code, num), num, file, src });
-    }
-    images.sort((a, b) => a.num - b.num);
-    return { code: cat.code, name: cat.name, folder: cat.folder, images };
-  });
-  return cached;
+  if (cachedLibrary) return cachedLibrary;
+  warnAboutUnexpectedFiles();
+  const byFolder = groupImagesByFolder();
+  cachedLibrary = settings.categories.map((category) => buildCategory(category, byFolder.get(category.folder) ?? []));
+  return cachedLibrary;
 }
 
-/** صور مشهد الافتتاح: صورة من كل قسم (حتى 7 صور) */
-export function getIntroImages(count = 7): LibraryImage[] {
-  const lib = getLibrary().filter((c) => c.images.length);
-  const out: LibraryImage[] = [];
-  let round = 0;
-  while (out.length < count && lib.length) {
-    let added = false;
-    for (const cat of lib) {
-      const img = cat.images[(round * 3 + out.length) % cat.images.length];
-      if (img && !out.includes(img)) {
-        out.push(img);
-        added = true;
-      }
-      if (out.length >= count) break;
+/** صور مشهد الافتتاح: صورة من كل قسم بالتناوب */
+export function getIntroImages(count: number): LibraryImage[] {
+  const categories = getLibrary().filter((category) => category.images.length);
+  const picked: LibraryImage[] = [];
+  for (let round = 0; picked.length < count && categories.length; round++) {
+    const before = picked.length;
+    for (const category of categories) {
+      const image = category.images[(round * 3 + picked.length) % category.images.length];
+      if (!picked.includes(image)) picked.push(image);
+      if (picked.length === count) break;
     }
-    if (!added) break;
-    round++;
+    if (picked.length === before) break;
   }
-  return out;
+  return picked;
 }

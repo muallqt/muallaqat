@@ -1,195 +1,124 @@
-// منطق الطلب: حساب امتلاء اللوحة وبناء رسالة واتساب.
-// دوال "نقية" بدون أي وصول للصفحة، حتى يسهل اختبارها (انظر tests/order.test.mjs).
+// الطلب كاملاً: لوحة واحدة، أو طلب جماعي فيه لوحة لكل شخص.
+// كل الدوال هنا ترجع نسخة جديدة ولا تعدّل الطلب الأصلي.
+//
+// {
+//   mode: "single" | "group",
+//   members: [{ id: "m1", name: "لوحتي", design }],   ← في الطلب الفردي يوجد عضو واحد
+//   activeId: "m1",                                    ← اللوحة التي يعدّلها العميل الآن
+//   customerName: "", notes: ""
+// }
+import { emptyDesign, copyDesign, sanitizeDesign } from './design.js';
+import { cleanText } from './format.js';
+import { isDesignReady } from './fill.js';
 
-/**
- * @typedef {{ id: string, name: string, price: number, widthCm: number, heightCm: number }} Board
- * @typedef {{ id: string, name: string, widthCm: number, heightCm: number }} Size
- * @typedef {{ code: string, name: string, folder: string }} Category
- * @typedef {{ boards: Board[], sizes: Size[], categories: Category[], maxFillPercent: number, currency: string, whatsappNumber: string }} Settings
- * @typedef {{ board: string | null, items: Record<string, string>, own: Record<string, number> }} OrderState
- */
+export const MAX_MEMBERS = 30;
+export const MAX_NAME_LENGTH = 30;
+export const MAX_NOTES_LENGTH = 500;
+export const OWN_BOARD_NAME = 'لوحتي';
 
-/** حالة طلب فارغة */
-export function emptyState() {
-  return { board: null, items: {}, own: {}, name: '', notes: '' };
+export function emptyOrder() {
+  return {
+    mode: 'single',
+    members: [{ id: 'm1', name: OWN_BOARD_NAME, design: emptyDesign() }],
+    activeId: 'm1',
+    customerName: '',
+    notes: '',
+  };
 }
 
-/** رقم الصورة من اسم الملف: "07.jpg" ← 7 ، وغير الرقمي ← null */
-export function parseImageNumber(filename) {
-  const base = String(filename).split(/[\\/]/).pop() || '';
-  const m = base.match(/^(\d+)\.(jpe?g|png|webp)$/i);
-  if (!m) return null;
-  const n = parseInt(m[1], 10);
-  return Number.isFinite(n) && n > 0 ? n : null;
+export function activeMember(order) {
+  return order.members.find((member) => member.id === order.activeId) ?? order.members[0];
 }
 
-/** رمز الصورة الظاهر: ("ST", 7) ← "ST-07" */
-export function formatCode(code, num) {
-  return `${code}-${String(num).padStart(2, '0')}`;
+/** اللوحات التي تدخل في الطلب: في الطلب الفردي اللوحة الحالية فقط */
+export function orderMembers(order) {
+  return order.mode === 'group' ? order.members : [activeMember(order)];
 }
 
-/** تحليل رمز صورة: "ST-07" ← { code: "ST", num: 7 } */
-export function parseCode(id) {
-  const m = String(id).match(/^([A-Za-z]+)-(\d+)$/);
-  return m ? { code: m[1].toUpperCase(), num: parseInt(m[2], 10) } : null;
+export function readyMembers(order, settings) {
+  return orderMembers(order).filter((member) => isDesignReady(member.design, settings));
 }
 
-const area = (o) => (o ? o.widthCm * o.heightCm : 0);
-
-/** مجموع عدد القطع (صور المكتبة + الصور الخاصة) */
-export function countPieces(state) {
-  const lib = Object.keys(state.items || {}).length;
-  const own = Object.values(state.own || {}).reduce((s, n) => s + (Number(n) || 0), 0);
-  return lib + own;
+export function updateActiveDesign(order, change) {
+  const active = activeMember(order);
+  return {
+    ...order,
+    members: order.members.map((member) =>
+      member.id === active.id ? { ...member, design: change(copyDesign(member.design)) } : member,
+    ),
+  };
 }
 
-/** عدد الصور الخاصة */
-export function countOwn(state) {
-  return Object.values(state.own || {}).reduce((s, n) => s + (Number(n) || 0), 0);
+export function setMode(order, mode) {
+  return { ...order, mode: mode === 'group' ? 'group' : 'single' };
 }
 
-/**
- * نسبة امتلاء اللوحة (رقم عشري، 100 = مساحة اللوحة بالكامل).
- * النسبة = مجموع مساحات القطع ÷ مساحة اللوحة × 100
- * ترجع null إذا لم يُختر نوع اللوحة.
- */
-export function computeFill(state, settings) {
-  const board = settings.boards.find((b) => b.id === state.board);
-  if (!board) return null;
-  const sizeById = Object.fromEntries(settings.sizes.map((s) => [s.id, s]));
-  let total = 0;
-  for (const sizeId of Object.values(state.items || {})) total += area(sizeById[sizeId]);
-  for (const [sizeId, n] of Object.entries(state.own || {})) total += area(sizeById[sizeId]) * (Number(n) || 0);
-  return (total / area(board)) * 100;
+export function setActive(order, memberId) {
+  return order.members.some((member) => member.id === memberId) ? { ...order, activeId: memberId } : order;
 }
 
-const EPS = 1e-9;
-
-/** هل النسبة تجاوزت الحد الأقصى؟ */
-export function isOver(percent, settings) {
-  return percent != null && percent > settings.maxFillPercent + EPS;
+export function findMemberByName(order, name) {
+  return order.members.find((member) => member.name === name) ?? null;
 }
 
-/**
- * هل يمكن تطبيق التغيير بدون تجاوز الحد؟
- * التغيير لا يُمنع إذا كان يقلّل المساحة (مثلاً تصغير صورة حتى لو كانت اللوحة متجاوزة أصلاً).
- */
-export function canApply(state, nextState, settings) {
-  const next = computeFill(nextState, settings);
-  if (next == null) return true;
-  if (!isOver(next, settings)) return true;
-  const prev = computeFill(state, settings);
-  return prev != null && next < prev - EPS;
+function nextMemberId(order) {
+  const highest = Math.max(0, ...order.members.map((member) => parseInt(member.id.slice(1), 10) || 0));
+  return `m${highest + 1}`;
 }
 
-/** حالة المؤشر ورسالته الودودة */
-export function fillStatus(percent, settings) {
-  if (percent == null) return { level: 'noboard', message: 'اختر نوع اللوحة أولاً حتى نحسب المساحة' };
-  if (percent <= EPS) return { level: 'empty', message: 'اختر صورك لتبدأ لوحتك' };
-  if (isOver(percent, settings))
-    return { level: 'over', message: 'المساحة لا تكفي! جرّب تصغير بعض الصور أو إزالة واحدة' };
-  if (percent < 60) return { level: 'start', message: 'لوحتك بدأت تتشكل' };
-  if (percent < 90) return { level: 'near', message: 'قربت تكتمل' };
-  return { level: 'full', message: 'لوحتك مكتملة ✓' };
+/** إضافة شخص للطلب الجماعي. ترجع الطلب كما هو إذا كان الاسم فارغاً أو مكرراً أو وصلنا للحد. */
+export function addMember(order, rawName, design = emptyDesign()) {
+  const name = cleanText(rawName, MAX_NAME_LENGTH);
+  if (!name || findMemberByName(order, name) || order.members.length >= MAX_MEMBERS) return order;
+  return { ...order, members: [...order.members, { id: nextMemberId(order), name, design: copyDesign(design) }] };
 }
 
-/** تنسيق رقم بالأرقام المعتادة مع فاصل الآلاف: 8000 ← "8,000" */
-export function formatNumber(n) {
-  return Math.round(Number(n) || 0).toLocaleString('en-US');
+/** حذف شخص (تبقى لوحة واحدة على الأقل دائماً) */
+export function removeMember(order, memberId) {
+  if (order.members.length <= 1) return order;
+  const members = order.members.filter((member) => member.id !== memberId);
+  const activeId = members.some((member) => member.id === order.activeId) ? order.activeId : members[0].id;
+  return { ...order, members, activeId };
 }
 
-/** ترتيب رموز الصور حسب ترتيب الأقسام في الإعدادات ثم حسب الرقم */
-export function sortCodes(ids, settings) {
-  const order = Object.fromEntries(settings.categories.map((c, i) => [c.code, i]));
-  return [...ids].sort((a, b) => {
-    const pa = parseCode(a);
-    const pb = parseCode(b);
-    if (!pa || !pb) return String(a).localeCompare(String(b));
-    const ca = order[pa.code] ?? 999;
-    const cb = order[pb.code] ?? 999;
-    return ca - cb || pa.num - pb.num;
-  });
+/** «كرّر هذه اللوحة للكل»: نسخ تصميم اللوحة الحالية لكل الأشخاص */
+export function copyActiveDesignToAll(order) {
+  const source = activeMember(order).design;
+  return { ...order, members: order.members.map((member) => ({ ...member, design: copyDesign(source) })) };
 }
 
-/** إذا زاد عدد صور المكتبة عن هذا الرقم تُجمع الأرقام في سطر واحد لكل قسم */
-export const COMPACT_THRESHOLD = 12;
+/** إضافة تصميم أرسله صديق: يوضع في لوحته إن وُجد اسمه، وإلا يُضاف كشخص جديد */
+export function importMemberDesign(order, rawName, design) {
+  const name = cleanText(rawName, MAX_NAME_LENGTH);
+  if (!name) return order;
+  const grouped = setMode(order, 'group');
+  const existing = findMemberByName(grouped, name);
+  if (!existing) return addMember(grouped, name, design);
+  return {
+    ...grouped,
+    members: grouped.members.map((member) => (member.id === existing.id ? { ...member, design: copyDesign(design) } : member)),
+  };
+}
 
-/** نص رسالة واتساب */
-export function buildMessage(state, settings) {
-  const board = settings.boards.find((b) => b.id === state.board);
-  const sizeName = Object.fromEntries(settings.sizes.map((s) => [s.id, s.name]));
-  const ids = sortCodes(Object.keys(state.items || {}), settings);
-  const lines = ['طلب جديد من موقع معلّقات', ''];
+/** تنظيف طلب محفوظ (قد يكون قديماً أو معدّلاً يدوياً) */
+export function sanitizeOrder(raw, settings, knownImageCodes) {
+  const order = emptyOrder();
+  if (!raw || typeof raw !== 'object') return order;
 
-  lines.push(`نوع اللوحة: ${board ? board.name : 'لم يُحدد'}`);
-
-  if (ids.length) {
-    lines.push(`الصور المختارة (${ids.length}):`);
-    if (ids.length <= COMPACT_THRESHOLD) {
-      for (const id of ids) lines.push(`- ${id} (${sizeName[state.items[id]] || ''})`);
-    } else {
-      const groups = new Map();
-      for (const id of ids) {
-        const p = parseCode(id);
-        const key = p ? p.code : '?';
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(`${p ? String(p.num).padStart(2, '0') : id} ${sizeName[state.items[id]] || ''}`);
-      }
-      for (const [code, list] of groups) {
-        const cat = settings.categories.find((c) => c.code === code);
-        lines.push(`- ${cat ? cat.name : code} (${code}): ${list.join('، ')}`);
-      }
-    }
-  } else {
-    lines.push('الصور المختارة: لا يوجد');
+  const members = [];
+  const usedNames = new Set();
+  for (const member of Array.isArray(raw.members) ? raw.members.slice(0, MAX_MEMBERS) : []) {
+    const name = cleanText(member?.name, MAX_NAME_LENGTH);
+    const id = typeof member?.id === 'string' && /^m\d+$/.test(member.id) ? member.id : null;
+    if (!name || !id || usedNames.has(name) || members.some((m) => m.id === id)) continue;
+    usedNames.add(name);
+    members.push({ id, name, design: sanitizeDesign(member.design, settings, knownImageCodes) });
   }
+  if (members.length) order.members = members;
 
-  const ownParts = settings.sizes
-    .filter((s) => Number(state.own?.[s.id]) > 0)
-    .map((s) => `${state.own[s.id]} ${s.name}`);
-  if (ownParts.length) lines.push(`الصور الخاصة: ${ownParts.join('، ')} (سأرسلها هنا)`);
-
-  const fill = computeFill(state, settings);
-  if (fill != null) lines.push(`امتلاء اللوحة: ${Math.round(fill)}%`);
-  if (board) lines.push(`السعر: ${formatNumber(board.price)} ${settings.currency} (بدون التوصيل)`);
-
-  const name = String(state.name || '').trim();
-  const notes = String(state.notes || '').trim();
-  if (name) lines.push(`الاسم: ${name}`);
-  if (notes) lines.push(`ملاحظات: ${notes}`);
-
-  return lines.join('\n');
-}
-
-/** رابط واتساب جاهز */
-export function buildWhatsAppUrl(number, text) {
-  const digits = String(number).replace(/\D/g, '');
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
-}
-
-/**
- * تنظيف حالة محفوظة قديمة: حذف الصور التي لم تعد موجودة، والأحجام أو اللوحات غير المعروفة.
- * @param {any} raw
- * @param {Settings} settings
- * @param {Set<string>} knownIds
- */
-export function sanitizeState(raw, settings, knownIds) {
-  const s = emptyState();
-  if (!raw || typeof raw !== 'object') return s;
-  const sizeIds = new Set(settings.sizes.map((x) => x.id));
-  if (settings.boards.some((b) => b.id === raw.board)) s.board = raw.board;
-  if (raw.items && typeof raw.items === 'object') {
-    for (const [id, size] of Object.entries(raw.items)) {
-      if (knownIds.has(id) && sizeIds.has(size)) s.items[id] = size;
-    }
-  }
-  if (raw.own && typeof raw.own === 'object') {
-    for (const [size, n] of Object.entries(raw.own)) {
-      const v = Math.max(0, Math.min(99, Math.floor(Number(n) || 0)));
-      if (sizeIds.has(size) && v > 0) s.own[size] = v;
-    }
-  }
-  if (typeof raw.name === 'string') s.name = raw.name.slice(0, 80);
-  if (typeof raw.notes === 'string') s.notes = raw.notes.slice(0, 500);
-  return s;
+  order.mode = raw.mode === 'group' ? 'group' : 'single';
+  order.activeId = order.members.some((m) => m.id === raw.activeId) ? raw.activeId : order.members[0].id;
+  order.customerName = cleanText(raw.customerName, MAX_NAME_LENGTH);
+  order.notes = cleanText(raw.notes, MAX_NOTES_LENGTH, { multiline: true });
+  return order;
 }
