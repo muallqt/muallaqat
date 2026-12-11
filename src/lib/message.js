@@ -3,7 +3,7 @@ import { countOwnPhotos } from './design.js';
 import { findBoard, fillPercent } from './fill.js';
 import { cleanText, formatPercent, formatPrice } from './format.js';
 import { parseCode, sortCodes } from './image-code.js';
-import { activeMember, readyMembers, MAX_NAME_LENGTH, MAX_NOTES_LENGTH } from './order.js';
+import { activeMember, memberBoardTitle, readyMembers, MAX_NAME_LENGTH, MAX_NOTES_LENGTH } from './order.js';
 import { boardPrice, orderTotals } from './pricing.js';
 
 /** إذا زادت صور المكتبة في لوحة عن هذا العدد تُكتب الأرقام سطراً واحداً لكل قسم */
@@ -78,7 +78,7 @@ export function buildOrderMessage(order, settings) {
   const ready = readyMembers(order, settings);
   const lines = [`طلب جماعي جديد من موقع معلّقات (${ready.length} لوحات)`];
   for (const member of ready) {
-    lines.push('', `— لوحة ${member.name} —`, ...describeDesign(member.design, settings));
+    lines.push('', `— ${memberBoardTitle(member, order.customerName)} —`, ...describeDesign(member.design, settings));
     lines.push(`السعر: ${formatPrice(boardPrice(member.design, settings), currency)}`);
   }
   lines.push('', `المجموع: ${formatPrice(totals.subtotal, currency)}`);

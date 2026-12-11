@@ -8,6 +8,7 @@ import {
   addMember,
   copyActiveDesignToAll,
   findMemberByName,
+  memberBoardTitle,
   MAX_MEMBERS,
   removeMember,
   setActive,
@@ -94,7 +95,7 @@ export function setupGroupPanel(store: OrderStore) {
     statusLabel.textContent = status.text;
     statusLabel.dataset.ready = String(status.ready);
     selectButton.setAttribute('aria-pressed', String(member.id === order.activeId));
-    selectButton.setAttribute('aria-label', `صمّم لوحة ${member.name} (${status.text})`);
+    selectButton.setAttribute('aria-label', `صمّم ${memberBoardTitle(member, order.customerName)} (${status.text})`);
     selectButton.addEventListener('click', () => {
       store.update((current) => setActive(current, member.id));
       document.getElementById('boards')?.scrollIntoView({ behavior: 'smooth' });
@@ -108,9 +109,9 @@ export function setupGroupPanel(store: OrderStore) {
 
     const removeButton = requireElement<HTMLButtonElement>('[data-member-remove]', item);
     removeButton.hidden = order.members.length <= 1;
-    removeButton.setAttribute('aria-label', `حذف لوحة ${member.name}`);
+    removeButton.setAttribute('aria-label', `حذف ${memberBoardTitle(member, order.customerName)}`);
     removeButton.addEventListener('click', () => {
-      if (countPieces(member.design) > 0 && !window.confirm(`حذف لوحة ${member.name} وكل صورها؟`)) return;
+      if (countPieces(member.design) > 0 && !window.confirm(`حذف ${memberBoardTitle(member, order.customerName)} وكل صورها؟`)) return;
       store.update((current) => removeMember(current, member.id));
     });
     return item;
@@ -121,7 +122,7 @@ export function setupGroupPanel(store: OrderStore) {
     for (const radio of modeRadios) radio.checked = radio.value === order.mode;
     panel.hidden = !isGroup;
     editingChip.hidden = !isGroup;
-    editingName.textContent = `لوحة ${activeMember(order).name}`;
+    editingName.textContent = memberBoardTitle(activeMember(order), order.customerName);
     if (document.activeElement !== organizerInput) organizerInput.value = order.customerName;
     if (!isGroup) return;
     list.replaceChildren(...order.members.map((member, index) => renderMember(order, member, index)));

@@ -56,6 +56,13 @@ export function updateActiveDesign(order, change) {
   };
 }
 
+/** عنوان لوحة شخص في الطلب: «لوحة نورة»، ولوحة صاحب الطلب «لوحتي (سارة)» */
+export function memberBoardTitle(member, customerName = '') {
+  if (member.name !== OWN_BOARD_NAME) return `لوحة ${member.name}`;
+  const owner = cleanText(customerName, MAX_NAME_LENGTH);
+  return owner ? `${OWN_BOARD_NAME} (${owner})` : OWN_BOARD_NAME;
+}
+
 export function setMode(order, mode) {
   return { ...order, mode: mode === 'group' ? 'group' : 'single' };
 }

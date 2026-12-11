@@ -39,7 +39,7 @@ test('رسالة الطلب الجماعي مع الخصم', () => {
   order = addMember(order, 'هند'); // غير جاهزة
   const message = buildOrderMessage(order, settings);
   assert.match(message, /^طلب جماعي جديد من موقع معلّقات \(3 لوحات\)/);
-  assert.match(message, /— لوحة نورة —\nنوع اللوحة: إطار A4\nالصور المختارة \(1\):\n- ST-02 \(كبير\)/);
+  assert.match(message, /— لوحتي —[^]*— لوحة نورة —\nنوع اللوحة: إطار A4\nالصور المختارة \(1\):\n- ST-02 \(كبير\)/);
   assert.ok(!message.includes('هند'));
   assert.match(message, /المجموع: 26,000 ريال\nخصم الطلب الجماعي \(5%\): -1,300 ريال\nالإجمالي: 24,700 ريال \(بدون التوصيل\)/);
 });

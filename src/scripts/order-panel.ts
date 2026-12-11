@@ -3,7 +3,7 @@ import settings from '../config/settings.json';
 import { countPieces } from '../lib/design.js';
 import { findBoard, fillPercent, fillStatus } from '../lib/fill.js';
 import { formatPercent, formatPrice } from '../lib/format.js';
-import { activeMember } from '../lib/order.js';
+import { activeMember, memberBoardTitle } from '../lib/order.js';
 import { orderTotals } from '../lib/pricing.js';
 import type { Invite, Order } from '../lib/types';
 import { queryAll, requireElement, setBoundText } from './dom';
@@ -12,7 +12,7 @@ import type { OrderStore } from './store';
 /** عنوان اللوحة الحالية حسب نوع الطلب */
 export function activeBoardTitle(order: Order, invite: Invite | null) {
   if (invite) return `لوحة ${invite.memberName}`;
-  if (order.mode === 'group') return `لوحة ${activeMember(order).name}`;
+  if (order.mode === 'group') return memberBoardTitle(activeMember(order), order.customerName);
   return 'لوحتك';
 }
 

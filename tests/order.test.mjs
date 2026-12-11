@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   emptyOrder, activeMember, addMember, removeMember, setActive, setMode, updateActiveDesign,
-  copyActiveDesignToAll, importMemberDesign, sanitizeOrder, readyMembers, orderMembers,
+  copyActiveDesignToAll, importMemberDesign, sanitizeOrder, readyMembers, orderMembers, memberBoardTitle,
 } from '../src/lib/order.js';
 import { settings, design, knownCodes } from './helpers.mjs';
 
@@ -84,4 +84,10 @@ test('تنظيف الطلب المحفوظ', () => {
   assert.equal(order.activeId, 'm1');
   assert.equal(order.customerName, 'سارة');
   assert.equal(sanitizeOrder('garbage', settings, knownCodes).members.length, 1);
+});
+
+test('عنوان لوحة كل شخص', () => {
+  assert.equal(memberBoardTitle({ name: 'نورة' }, 'سارة'), 'لوحة نورة');
+  assert.equal(memberBoardTitle({ name: 'لوحتي' }, 'سارة'), 'لوحتي (سارة)');
+  assert.equal(memberBoardTitle({ name: 'لوحتي' }, ''), 'لوحتي');
 });

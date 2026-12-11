@@ -6,7 +6,7 @@ import { findBoard, fillPercent, isDesignReady, isOverLimit } from '../lib/fill.
 import { formatPercent, formatPrice } from '../lib/format.js';
 import { sortCodes } from '../lib/image-code.js';
 import { buildOrderMessage, buildReturnMessage, whatsappShareUrl, whatsappUrl } from '../lib/message.js';
-import { activeMember, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, readyMembers, updateActiveDesign } from '../lib/order.js';
+import { activeMember, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, memberBoardTitle, readyMembers, updateActiveDesign } from '../lib/order.js';
 import { orderTotals } from '../lib/pricing.js';
 import { buildReturnUrl, stripShareParams } from '../lib/share-link.js';
 import type { Invite, Member, Order } from '../lib/types';
@@ -98,7 +98,7 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
     const boards = order.members.map((member) => {
       const item = cloneTemplate<HTMLLIElement>('group-board-template');
       item.dataset.ready = String(isDesignReady(member.design, settings));
-      requireElement('[data-board-name]', item).textContent = member.name;
+      requireElement('[data-board-name]', item).textContent = memberBoardTitle(member, order.customerName);
       requireElement('[data-board-details]', item).textContent = describeGroupBoard(member);
       return item;
     });
