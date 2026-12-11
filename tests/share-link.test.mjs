@@ -31,7 +31,7 @@ test('رابط الدعوة', () => {
 });
 
 test('رابط إرجاع التصميم', () => {
-  const original = design('canvas-a5', { 'ST-01': 'medium' });
+  const original = design('canvas-a3', { 'ST-01': 'medium' });
   const url = buildReturnUrl(PAGE, { memberName: 'نورة', design: original });
   const result = readReturnedDesign(new URL(url).searchParams, settings, knownCodes);
   assert.deepEqual(result, { memberName: 'نورة', design: original });

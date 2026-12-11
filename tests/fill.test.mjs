@@ -13,9 +13,9 @@ test('نسب A4: كبير 9، وسط 6، صغير 3', () => {
   assert.equal(fillPercent(d, settings), 18);
 });
 
-test('نسب A5 مضاعفة، والصور الخاصة تُحسب', () => {
-  const d = design('canvas-a5', { 'ST-01': 'large' }, { small: 2 });
-  assert.equal(fillPercent(d, settings), 18 + 12);
+test('نسب A3 نصف A4، والصور الخاصة تُحسب', () => {
+  const d = design('canvas-a3', { 'ST-01': 'large' }, { small: 2 });
+  assert.equal(fillPercent(d, settings), 4.5 + 3);
 });
 
 test('رسائل المؤشر', () => {
@@ -30,13 +30,13 @@ test('رسائل المؤشر', () => {
 
 test('منع الإضافة التي تتجاوز الحد، والسماح بالتقليل دائماً', () => {
   const items = {};
-  for (let i = 1; i <= 7; i++) items[`ST-0${i}`] = 'large'; // A5: 7 × 18 = 126%
-  const full = design('frame-a5', items);
-  assert.equal(canApplyChange(full, design('frame-a5', { ...items, 'TR-01': 'large' }), settings), false);
-  assert.equal(canApplyChange(full, design('frame-a5', { ...items, 'TR-01': 'small' }), settings), false); // 132%
-  const over = design('frame-a5', { ...items, 'TR-01': 'large' });
-  assert.equal(canApplyChange(over, design('frame-a5', { ...items, 'TR-01': 'small' }), settings), true);
-  assert.equal(canApplyChange(full, design('frame-a5', { ...items, 'TR-01': 'small' }), { ...settings, maxFillPercent: 140 }), true);
+  for (let i = 1; i <= 14; i++) items[`ST-${String(i).padStart(2, '0')}`] = 'large'; // A4: 14 × 9 = 126%
+  const full = design('frame-a4', items);
+  assert.equal(canApplyChange(full, design('frame-a4', { ...items, 'TR-01': 'large' }), settings), false);
+  assert.equal(canApplyChange(full, design('frame-a4', { ...items, 'TR-01': 'medium' }), settings), false); // 132%
+  const over = design('frame-a4', { ...items, 'TR-01': 'large' });
+  assert.equal(canApplyChange(over, design('frame-a4', { ...items, 'TR-01': 'small' }), settings), true);
+  assert.equal(canApplyChange(full, design('frame-a4', { ...items, 'TR-01': 'medium' }), { ...settings, maxFillPercent: 140 }), true);
 });
 
 test('جاهزية التصميم', () => {

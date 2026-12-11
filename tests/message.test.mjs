@@ -7,20 +7,20 @@ import { settings, design } from './helpers.mjs';
 
 test('رسالة الطلب الفردي', () => {
   let order = updateActiveDesign(emptyOrder(), () => design('frame-a4', { 'TR-12': 'small', 'ST-07': 'large' }, { large: 2, small: 1 }));
-  order = { ...order, customerName: 'سارة', notes: 'بدون استعجال' };
+  order = { ...order, customerName: 'سارة', customerPhone: '777 123 456', customerAddress: 'حدة، شارع الخمسين', notes: 'بدون استعجال' };
   const message = buildOrderMessage(order, settings);
   assert.match(message, /^طلب جديد من موقع معلّقات/);
   assert.match(message, /نوع اللوحة: إطار A4/);
   assert.match(message, /- ST-07 \(كبير\)\n- TR-12 \(صغير\)/);
   assert.match(message, /الصور الخاصة: 2 كبير، 1 صغير \(سأرسلها هنا\)/);
   assert.match(message, /امتلاء اللوحة: 33%/); // 9 + 3 + 18 + 3
-  assert.match(message, /السعر: 8,000 ريال \(بدون التوصيل\)/);
-  assert.match(message, /الاسم: سارة\nملاحظات: بدون استعجال$/);
+  assert.match(message, /السعر: 3,000 ريال \(بدون التوصيل\)/);
+  assert.match(message, /الاسم: سارة\nرقم التواصل: 777 123 456\nالعنوان: حدة، شارع الخمسين\nملاحظات: بدون استعجال$/);
 });
 
 test('السطور الفارغة لا تظهر', () => {
-  const message = buildOrderMessage(updateActiveDesign(emptyOrder(), () => design('frame-a5', { 'ST-01': 'small' })), settings);
-  for (const label of ['الاسم:', 'ملاحظات:', 'الصور الخاصة']) assert.ok(!message.includes(label));
+  const message = buildOrderMessage(updateActiveDesign(emptyOrder(), () => design('frame-a3', { 'ST-01': 'small' })), settings);
+  for (const label of ['الاسم:', 'رقم التواصل:', 'العنوان:', 'ملاحظات:', 'الصور الخاصة']) assert.ok(!message.includes(label));
 });
 
 test('القائمة الطويلة تُجمع سطراً لكل قسم', () => {
@@ -32,7 +32,7 @@ test('القائمة الطويلة تُجمع سطراً لكل قسم', () => 
   assert.match(lines[0], /^- دراسة ونجاح \(ST\): 01 صغير، 03 صغير/);
 });
 
-test('رسالة الطلب الجماعي مع الخصم', () => {
+test('رسالة الطلب الجماعي مع التوصيل المجاني', () => {
   let order = setMode(updateActiveDesign(emptyOrder(), () => design('frame-a4', { 'ST-01': 'small' })), 'group');
   order = addMember(order, 'نورة', design('frame-a4', { 'ST-02': 'large' }));
   order = addMember(order, 'ريم', design('canvas-a4', {}, { small: 1 }));
@@ -41,7 +41,7 @@ test('رسالة الطلب الجماعي مع الخصم', () => {
   assert.match(message, /^طلب جماعي جديد من موقع معلّقات \(3 لوحات\)/);
   assert.match(message, /— لوحتي —[^]*— لوحة نورة —\nنوع اللوحة: إطار A4\nالصور المختارة \(1\):\n- ST-02 \(كبير\)/);
   assert.ok(!message.includes('هند'));
-  assert.match(message, /المجموع: 26,000 ريال\nخصم الطلب الجماعي \(5%\): -1,300 ريال\nالإجمالي: 24,700 ريال \(بدون التوصيل\)/);
+  assert.match(message, /الإجمالي: 9,000 ريال \(التوصيل مجاني\)/);
 });
 
 test('روابط واتساب', () => {

@@ -6,16 +6,13 @@
   "currency": "ريال",
   "maxFillPercent": 130,
 
-  "groupOrder": {
-    "discountPercent": 5,
-    "minBoards": 3
-  },
+  "freeDeliveryMinBoards": 3,
 
   "boards": [
-    { "id": "frame-a4",  "name": "إطار A4",   "kind": "frame",  "paper": "A4", "price": 8000,  "widthCm": 21,   "heightCm": 29.7, "description": "إطار أنيق بزجاج أمامي، جاهز للتعليق" },
-    { "id": "frame-a5",  "name": "إطار A5",   "kind": "frame",  "paper": "A5", "price": 5000,  "widthCm": 14.8, "heightCm": 21,   "description": "حجم لطيف للمكتب أو الرف" },
-    { "id": "canvas-a4", "name": "كانفاس A4", "kind": "canvas", "paper": "A4", "price": 10000, "widthCm": 21,   "heightCm": 29.7, "description": "قماش مشدود على إطار خشبي بدون زجاج" },
-    { "id": "canvas-a5", "name": "كانفاس A5", "kind": "canvas", "paper": "A5", "price": 6500,  "widthCm": 14.8, "heightCm": 21,   "description": "كانفاس صغير خفيف، مناسب كهدية" }
+    { "id": "frame-a4",  "name": "إطار A4",   "kind": "frame",  "paper": "A4", "price": 3000, "widthCm": 21,   "heightCm": 29.7, "description": "إطار أنيق بزجاج أمامي، جاهز للتعليق" },
+    { "id": "frame-a3",  "name": "إطار A3",   "kind": "frame",  "paper": "A3", "price": 4500, "widthCm": 29.7, "heightCm": 42,   "description": "حجم كبير يلفت النظر على الجدار" },
+    { "id": "canvas-a4", "name": "كانفاس A4", "kind": "canvas", "paper": "A4", "price": 3000, "widthCm": 21,   "heightCm": 29.7, "description": "قماش مشدود على إطار خشبي بدون زجاج" },
+    { "id": "canvas-a3", "name": "كانفاس A3", "kind": "canvas", "paper": "A3", "price": 4500, "widthCm": 29.7, "heightCm": 42,   "description": "كانفاس كبير بمظهر فني عصري" }
   ],
 
   "sizes": [
@@ -26,7 +23,7 @@
 
   "fillPercentByPaper": {
     "A4": { "large": 9,  "medium": 6,  "small": 3 },
-    "A5": { "large": 18, "medium": 12, "small": 6 }
+    "A3": { "large": 4.5, "medium": 3, "small": 1.5 }
   },
 
   "categories": [

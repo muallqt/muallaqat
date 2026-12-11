@@ -37,7 +37,7 @@ export function setupSizeDialog(store: OrderStore) {
       const isSelected = selectedSize === sizeId;
       const next = { ...design, items: { ...design.items, [currentCode]: sizeId } };
       const fits = isSelected || canApplyChange(design, next, settings);
-      const change = Math.round((fillPercent(next, settings) ?? 0) - currentPercent);
+      const change = Math.round(((fillPercent(next, settings) ?? 0) - currentPercent) * 10) / 10;
       button.setAttribute('aria-pressed', String(isSelected));
       button.setAttribute('aria-disabled', String(!fits));
       button.querySelector('[data-size-percent]')!.textContent = isSelected ? '✓' : `${change >= 0 ? '+' : '−'}${Math.abs(change)}%`;

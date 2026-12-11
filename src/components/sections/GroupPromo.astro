@@ -5,7 +5,7 @@ import site from '../../data/site.json';
 import { fillTemplate } from '../../lib/format.js';
 import Icon from '../ui/Icon.astro';
 
-const text = fillTemplate(site.promo.text, settings.groupOrder);
+const text = fillTemplate(site.promo.text, { minBoards: settings.freeDeliveryMinBoards });
 ---
 
 <section class="container group-promo-wrap" aria-labelledby="group-promo-title" data-group-promo>

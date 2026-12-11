@@ -3,8 +3,12 @@ import { countOwnPhotos } from './design.js';
 import { findBoard, fillPercent } from './fill.js';
 import { cleanText, formatPercent, formatPrice } from './format.js';
 import { parseCode, sortCodes } from './image-code.js';
-import { activeMember, memberBoardTitle, readyMembers, MAX_NAME_LENGTH, MAX_NOTES_LENGTH } from './order.js';
+import { activeMember, cleanPhone, memberBoardTitle, readyMembers, MAX_ADDRESS_LENGTH, MAX_NAME_LENGTH, MAX_NOTES_LENGTH } from './order.js';
 import { boardPrice, orderTotals } from './pricing.js';
+
+function deliveryNote(totals) {
+  return totals.freeDelivery ? 'التوصيل مجاني' : 'بدون التوصيل';
+}
 
 /** إذا زادت صور المكتبة في لوحة عن هذا العدد تُكتب الأرقام سطراً واحداً لكل قسم */
 export const COMPACT_LIST_THRESHOLD = 12;
@@ -58,8 +62,12 @@ export function describeDesign(design, settings) {
 function customerLines(order) {
   const lines = [];
   const name = cleanText(order.customerName, MAX_NAME_LENGTH);
+  const phone = cleanPhone(order.customerPhone);
+  const address = cleanText(order.customerAddress, MAX_ADDRESS_LENGTH);
   const notes = cleanText(order.notes, MAX_NOTES_LENGTH, { multiline: true });
   if (name) lines.push(`الاسم: ${name}`);
+  if (phone) lines.push(`رقم التواصل: ${phone}`);
+  if (address) lines.push(`العنوان: ${address}`);
   if (notes) lines.push(`ملاحظات: ${notes}`);
   return lines;
 }
@@ -71,7 +79,7 @@ export function buildOrderMessage(order, settings) {
 
   if (order.mode !== 'group') {
     const lines = ['طلب جديد من موقع معلّقات', '', ...describeDesign(activeMember(order).design, settings)];
-    if (totals.total) lines.push(`السعر: ${formatPrice(totals.total, currency)} (بدون التوصيل)`);
+    if (totals.total) lines.push(`السعر: ${formatPrice(totals.total, currency)} (${deliveryNote(totals)})`);
     return [...lines, ...customerLines(order)].join('\n');
   }
 
@@ -81,11 +89,7 @@ export function buildOrderMessage(order, settings) {
     lines.push('', `— ${memberBoardTitle(member, order.customerName)} —`, ...describeDesign(member.design, settings));
     lines.push(`السعر: ${formatPrice(boardPrice(member.design, settings), currency)}`);
   }
-  lines.push('', `المجموع: ${formatPrice(totals.subtotal, currency)}`);
-  if (totals.discount) {
-    lines.push(`خصم الطلب الجماعي (${totals.discountPercent}%): -${formatPrice(totals.discount, currency)}`);
-  }
-  lines.push(`الإجمالي: ${formatPrice(totals.total, currency)} (بدون التوصيل)`);
+  lines.push('', `الإجمالي: ${formatPrice(totals.total, currency)} (${deliveryNote(totals)})`);
   return [...lines, ...customerLines(order)].join('\n');
 }
 

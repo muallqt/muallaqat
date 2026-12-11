@@ -42,7 +42,7 @@ test('حذف شخص يبقي لوحة واحدة على الأقل ويصلح ا
 });
 
 test('كرّر هذه اللوحة للكل', () => {
-  let order = updateActiveDesign(group(), () => design('frame-a5', { 'ST-01': 'large' }));
+  let order = updateActiveDesign(group(), () => design('frame-a3', { 'ST-01': 'large' }));
   order = copyActiveDesignToAll(order);
   assert.ok(order.members.every((m) => m.design.items['ST-01'] === 'large'));
   order.members[1].design.items['ST-02'] = 'small'; // نسخ مستقلة
@@ -52,7 +52,7 @@ test('كرّر هذه اللوحة للكل', () => {
 test('استلام تصميم صديق: يملأ لوحته أو يضيفه', () => {
   let order = importMemberDesign(group(), 'نورة', design('frame-a4', { 'ST-01': 'small' }));
   assert.equal(order.members[1].design.boardId, 'frame-a4');
-  order = importMemberDesign(emptyOrder(), 'هند', design('canvas-a5'));
+  order = importMemberDesign(emptyOrder(), 'هند', design('canvas-a3'));
   assert.equal(order.mode, 'group');
   assert.equal(order.members[1].name, 'هند');
 });
@@ -90,4 +90,11 @@ test('عنوان لوحة كل شخص', () => {
   assert.equal(memberBoardTitle({ name: 'نورة' }, 'سارة'), 'لوحة نورة');
   assert.equal(memberBoardTitle({ name: 'لوحتي' }, 'سارة'), 'لوحتي (سارة)');
   assert.equal(memberBoardTitle({ name: 'لوحتي' }, ''), 'لوحتي');
+});
+
+test('رقم التواصل: أرقام فقط، والأرقام العربية تتحول', async () => {
+  const { cleanPhone } = await import('../src/lib/order.js');
+  assert.equal(cleanPhone('٧٧٧ ١٢٣ ٤٥٦'), '777 123 456');
+  assert.equal(cleanPhone('+967<b>77</b>'), '+96777');
+  assert.equal(cleanPhone(null), '');
 });

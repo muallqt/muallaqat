@@ -10,7 +10,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
     id="boards-title"
     eyebrow="الخطوة الأولى"
     title="اختر نوع اللوحة"
-    text="السعر يشمل طباعة الصور ستيكرات مقصوصة مع اللوحة. رسوم التوصيل تُحدد في واتساب حسب الحي."
+    text={`السعر يشمل طباعة الصور ستيكرات مقصوصة مع اللوحة. التوصيل مجاني عند طلب ${settings.freeDeliveryMinBoards} لوحات أو أكثر، وإلا تُحدد رسومه في واتساب حسب الحي.`}
   />
   <fieldset class="board-picker__options">
     <legend class="sr-only">نوع اللوحة</legend>
@@ -92,12 +92,12 @@ import SectionHeading from '../ui/SectionHeading.astro';
     background: linear-gradient(135deg, var(--color-blush), var(--color-plum-soft));
   }
   .board-option__art--A4 span {
-    width: 54px;
-    height: 76px;
+    width: 44px;
+    height: 62px;
   }
-  .board-option__art--A5 span {
-    width: 40px;
-    height: 56px;
+  .board-option__art--A3 span {
+    width: 58px;
+    height: 82px;
   }
   .board-option__art--frame span {
     border: 5px solid var(--color-paper);

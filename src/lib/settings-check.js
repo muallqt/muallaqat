@@ -16,13 +16,12 @@ export function findSettingsProblems(settings) {
     problems.push('رابط الموقع "siteUrl" غير صحيح، مثال: https://muallaqt.com');
   }
   if (!isPositiveNumber(settings.maxFillPercent)) problems.push('"maxFillPercent" يجب أن يكون رقماً أكبر من صفر');
-  if (typeof settings.groupOrder?.discountPercent !== 'number' || settings.groupOrder.discountPercent < 0 || settings.groupOrder.discountPercent >= 100) {
-    problems.push('"discountPercent" في "groupOrder" يجب أن يكون رقماً من 0 إلى 99');
+  if (!Number.isInteger(settings.freeDeliveryMinBoards) || settings.freeDeliveryMinBoards < 0) {
+    problems.push('"freeDeliveryMinBoards" يجب أن يكون عدداً صحيحاً (0 يلغي التوصيل المجاني)، مثل 3');
   }
-  if (!isPositiveNumber(settings.groupOrder?.minBoards)) problems.push('"minBoards" في "groupOrder" يجب أن يكون رقماً أكبر من صفر');
 
   for (const board of settings.boards ?? []) {
-    if (!isPositiveNumber(board.price)) problems.push(`سعر اللوحة "${board.name}" يجب أن يكون رقماً بدون علامات تنصيص، مثل 8000`);
+    if (!isPositiveNumber(board.price)) problems.push(`سعر اللوحة "${board.name}" يجب أن يكون رقماً بدون علامات تنصيص، مثل 3000`);
     const fill = settings.fillPercentByPaper?.[board.paper];
     if (!fill) problems.push(`لا توجد نسب امتلاء للمقاس "${board.paper}" (اللوحة "${board.name}") في "fillPercentByPaper"`);
     for (const sizeId of sizeIds) {

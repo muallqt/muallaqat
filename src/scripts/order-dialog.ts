@@ -6,7 +6,16 @@ import { findBoard, fillPercent, isDesignReady, isOverLimit } from '../lib/fill.
 import { formatPercent, formatPrice } from '../lib/format.js';
 import { sortCodes } from '../lib/image-code.js';
 import { buildOrderMessage, buildReturnMessage, whatsappShareUrl, whatsappUrl } from '../lib/message.js';
-import { activeMember, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, memberBoardTitle, readyMembers, updateActiveDesign } from '../lib/order.js';
+import {
+  activeMember,
+  cleanPhone,
+  MAX_ADDRESS_LENGTH,
+  MAX_NAME_LENGTH,
+  MAX_NOTES_LENGTH,
+  memberBoardTitle,
+  readyMembers,
+  updateActiveDesign,
+} from '../lib/order.js';
 import { orderTotals } from '../lib/pricing.js';
 import { buildReturnUrl, stripShareParams } from '../lib/share-link.js';
 import type { Invite, Member, Order } from '../lib/types';
@@ -41,13 +50,20 @@ function describeGroupBoard(member: Member) {
   return `${board?.name} · ${countPieces(member.design)} صور · ${formatPercent(fillPercent(member.design, settings) ?? 0)}`;
 }
 
+function deliveryNote(order: Order) {
+  const min = settings.freeDeliveryMinBoards;
+  if (orderTotals(order, settings).freeDelivery) return `التوصيل مجاني 🎉 لأن طلبك ${min} لوحات أو أكثر.`;
+  return `التوصيل داخل صنعاء، ورسومه تُحدد في واتساب حسب الحي. التوصيل مجاني عند طلب ${min} لوحات أو أكثر.`;
+}
+
 export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
   const dialog = requireElement<HTMLDialogElement>('[data-order-dialog]');
   const itemsList = requireElement('[data-order-items]', dialog);
   const ownSummary = requireElement('[data-own-summary]', dialog);
   const groupBoards = requireElement('[data-group-boards]', dialog);
-  const discountRow = requireElement('[data-discount-row]', dialog);
   const nameInput = requireElement<HTMLInputElement>('#customer-name', dialog);
+  const phoneInput = requireElement<HTMLInputElement>('#customer-phone', dialog);
+  const addressInput = requireElement<HTMLInputElement>('#customer-address', dialog);
   const notesInput = requireElement<HTMLTextAreaElement>('#order-notes', dialog);
   const errorMessage = requireElement('[data-order-error]', dialog);
   const sendLink = requireElement<HTMLAnchorElement>('[data-send-link]', dialog);
@@ -105,10 +121,7 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
     groupBoards.replaceChildren(...boards);
 
     const totals = orderTotals(order, settings);
-    setBoundText('group-subtotal', formatPrice(totals.subtotal, settings.currency), dialog);
-    discountRow.hidden = totals.discount === 0;
-    setBoundText('discount-label', `خصم الطلب الجماعي (${totals.discountPercent}%)`, dialog);
-    setBoundText('group-discount', `-${formatPrice(totals.discount, settings.currency)}`, dialog);
+    setBoundText('group-delivery', totals.freeDelivery ? 'مجاني' : 'حسب الحي', dialog);
   }
 
   function render(order: Order) {
@@ -121,6 +134,7 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
     setBoundText('active-heading', activeBoardTitle(order, invite), dialog);
     setBoundText('library-count', String(countLibraryPhotos(design)), dialog);
     if (order.mode === 'group' && !invite) renderGroup(order);
+    setBoundText('delivery-note', deliveryNote(order), dialog);
 
     const codes = sortCodes(Object.keys(design.items), settings.categories);
     if (codes.length) {
@@ -150,6 +164,12 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
     }
   });
 
+  phoneInput.addEventListener('input', () => {
+    store.update((order) => ({ ...order, customerPhone: cleanPhone(phoneInput.value) }));
+  });
+  addressInput.addEventListener('input', () => {
+    store.update((order) => ({ ...order, customerAddress: addressInput.value.slice(0, MAX_ADDRESS_LENGTH) }));
+  });
   nameInput.addEventListener('input', () => {
     store.update((order) => ({ ...order, customerName: nameInput.value.slice(0, MAX_NAME_LENGTH) }));
   });
@@ -166,6 +186,8 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
     open() {
       const order = store.get();
       nameInput.value = order.customerName;
+      phoneInput.value = order.customerPhone;
+      addressInput.value = order.customerAddress;
       notesInput.value = order.notes;
       render(order);
       dialog.showModal();

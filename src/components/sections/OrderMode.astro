@@ -6,8 +6,8 @@ import settings from '../../config/settings.json';
 import Icon from '../ui/Icon.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
-const { discountPercent, minBoards } = settings.groupOrder;
-const discountLabel = discountPercent > 0 ? `خصم ${discountPercent}% من ${minBoards} لوحات` : 'لوحات الشلة في رسالة واحدة';
+const min = settings.freeDeliveryMinBoards;
+const groupLabel = min > 0 ? `توصيل مجاني من ${min} لوحات` : 'لوحات الشلة في رسالة واحدة';
 ---
 
 <section class="order-mode" id="order-mode" aria-labelledby="order-mode-title">
@@ -33,7 +33,7 @@ const discountLabel = discountPercent > 0 ? `خصم ${discountPercent}% من ${m
       <label class="mode-option">
         <input type="radio" name="order-mode" value="group" class="sr-only" />
         <Icon name="users" />
-        <span><strong>طلب جماعي</strong><small>{discountLabel}</small></span>
+        <span><strong>طلب جماعي</strong><small>{groupLabel}</small></span>
       </label>
     </fieldset>
 

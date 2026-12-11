@@ -15,6 +15,8 @@ export type Order = {
   members: Member[];
   activeId: string;
   customerName: string;
+  customerPhone: string;
+  customerAddress: string;
   notes: string;
 };
 

@@ -4,7 +4,9 @@ import { formatPrice, formatPercent, cleanText, fillTemplate } from '../src/lib/
 
 test('تنسيق الأرقام', () => {
   assert.equal(formatPrice(24700, 'ريال'), '24,700 ريال');
-  assert.equal(formatPercent(92.6), '93%');
+  assert.equal(formatPercent(92), '92%');
+  assert.equal(formatPercent(4.5), '4.5%');
+  assert.equal(formatPercent(7.000000001), '7%');
 });
 
 test('تنظيف النصوص', () => {
@@ -16,6 +18,6 @@ test('تنظيف النصوص', () => {
 });
 
 test('القوالب', () => {
-  assert.equal(fillTemplate('خصم {discountPercent}% من {minBoards}', { discountPercent: 5, minBoards: 3 }), 'خصم 5% من 3');
+  assert.equal(fillTemplate('توصيل مجاني من {minBoards} لوحات', { minBoards: 3 }), 'توصيل مجاني من 3 لوحات');
   assert.equal(fillTemplate('{unknown}', {}), '{unknown}');
 });

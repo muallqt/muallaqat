@@ -15,8 +15,7 @@ import Icon from '../ui/Icon.astro';
       <h3>لوحات الطلب الجماعي</h3>
       <ul class="order-dialog__boards" data-group-boards></ul>
       <dl class="summary-rows">
-        <div><dt>المجموع</dt><dd data-bind="group-subtotal">—</dd></div>
-        <div data-discount-row hidden><dt data-bind="discount-label">الخصم</dt><dd data-bind="group-discount">—</dd></div>
+        <div><dt>التوصيل</dt><dd data-bind="group-delivery">—</dd></div>
         <div class="summary-rows__total"><dt>الإجمالي</dt><dd data-bind="group-total">—</dd></div>
       </dl>
     </div>
@@ -34,7 +33,7 @@ import Icon from '../ui/Icon.astro';
 
     <p class="note" data-invite-hidden>
       <Icon name="truck" />
-      <span>التوصيل داخل صنعاء، ورسوم التوصيل تُحدد في واتساب حسب الحي.</span>
+      <span data-bind="delivery-note">التوصيل داخل صنعاء.</span>
     </p>
 
     <form class="order-dialog__form" data-order-form novalidate>
@@ -42,6 +41,14 @@ import Icon from '../ui/Icon.astro';
         <div class="field">
           <label for="customer-name">الاسم <span class="hint">(اختياري)</span></label>
           <input id="customer-name" name="customerName" type="text" autocomplete="name" maxlength="30" />
+        </div>
+        <div class="field">
+          <label for="customer-phone">رقم التواصل</label>
+          <input id="customer-phone" name="customerPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="77X XXX XXX" />
+        </div>
+        <div class="field">
+          <label for="customer-address">العنوان</label>
+          <input id="customer-address" name="customerAddress" type="text" autocomplete="street-address" maxlength="150" placeholder="الحي، الشارع، أقرب معلم" />
         </div>
         <div class="field">
           <label for="order-notes">ملاحظات <span class="hint">(اختياري)</span></label>

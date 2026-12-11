@@ -5,7 +5,7 @@
 //   mode: "single" | "group",
 //   members: [{ id: "m1", name: "لوحتي", design }],   ← في الطلب الفردي يوجد عضو واحد
 //   activeId: "m1",                                    ← اللوحة التي يعدّلها العميل الآن
-//   customerName: "", notes: ""
+//   customerName: "", customerPhone: "", customerAddress: "", notes: ""
 // }
 import { emptyDesign, copyDesign, sanitizeDesign } from './design.js';
 import { cleanText } from './format.js';
@@ -14,7 +14,14 @@ import { isDesignReady } from './fill.js';
 export const MAX_MEMBERS = 30;
 export const MAX_NAME_LENGTH = 30;
 export const MAX_NOTES_LENGTH = 500;
+export const MAX_PHONE_LENGTH = 20;
+export const MAX_ADDRESS_LENGTH = 150;
 export const OWN_BOARD_NAME = 'لوحتي';
+
+/** رقم التواصل: أرقام ومسافات و + فقط */
+export function cleanPhone(value) {
+  return String(value ?? '').replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660)).replace(/[^\d+ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX_PHONE_LENGTH);
+}
 
 /** @returns {import('./types').Order} */
 export function emptyOrder() {
@@ -23,6 +30,8 @@ export function emptyOrder() {
     members: [{ id: 'm1', name: OWN_BOARD_NAME, design: emptyDesign() }],
     activeId: 'm1',
     customerName: '',
+    customerPhone: '',
+    customerAddress: '',
     notes: '',
   };
 }
@@ -136,6 +145,8 @@ export function sanitizeOrder(raw, settings, knownImageCodes) {
   order.mode = raw.mode === 'group' ? 'group' : 'single';
   order.activeId = order.members.some((m) => m.id === raw.activeId) ? raw.activeId : order.members[0].id;
   order.customerName = cleanText(raw.customerName, MAX_NAME_LENGTH);
+  order.customerPhone = cleanPhone(raw.customerPhone);
+  order.customerAddress = cleanText(raw.customerAddress, MAX_ADDRESS_LENGTH);
   order.notes = cleanText(raw.notes, MAX_NOTES_LENGTH, { multiline: true });
   return order;
 }

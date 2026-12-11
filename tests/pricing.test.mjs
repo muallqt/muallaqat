@@ -6,27 +6,28 @@ import { settings, design } from './helpers.mjs';
 
 const ready = (boardId) => design(boardId, { 'ST-01': 'small' });
 
-test('الطلب الفردي: سعر اللوحة', () => {
-  const order = updateActiveDesign(emptyOrder(), () => design('frame-a4'));
-  assert.equal(orderTotals(order, settings).total, 8000);
+test('الطلب الفردي: سعر اللوحة، والتوصيل غير مجاني', () => {
+  const order = updateActiveDesign(emptyOrder(), () => design('frame-a3'));
+  assert.deepEqual(orderTotals(order, settings), { boardCount: 1, total: 4500, freeDelivery: false });
 });
 
-test('الطلب الجماعي: لا خصم تحت الحد الأدنى', () => {
+test('الطلب الجماعي: لوحتان جاهزتان ⇒ بدون توصيل مجاني', () => {
   let order = setMode(updateActiveDesign(emptyOrder(), () => ready('frame-a4')), 'group');
-  order = addMember(order, 'نورة', ready('frame-a5'));
+  order = addMember(order, 'نورة', ready('frame-a3'));
   order = addMember(order, 'ريم'); // غير جاهزة ⇒ لا تُحسب
-  const totals = orderTotals(order, settings);
-  assert.equal(totals.boardCount, 2);
-  assert.equal(totals.subtotal, 13000);
-  assert.equal(totals.discount, 0);
+  assert.deepEqual(orderTotals(order, settings), { boardCount: 2, total: 7500, freeDelivery: false });
 });
 
-test('الطلب الجماعي: خصم 5% من 3 لوحات', () => {
+test('الطلب الجماعي: 3 لوحات ⇒ توصيل مجاني، بدون أي خصم', () => {
   let order = setMode(updateActiveDesign(emptyOrder(), () => ready('frame-a4')), 'group');
   order = addMember(order, 'نورة', ready('frame-a4'));
-  order = addMember(order, 'ريم', ready('canvas-a4'));
-  const totals = orderTotals(order, settings);
-  assert.equal(totals.subtotal, 26000);
-  assert.equal(totals.discount, 1300);
-  assert.equal(totals.total, 24700);
+  order = addMember(order, 'ريم', ready('canvas-a3'));
+  assert.deepEqual(orderTotals(order, settings), { boardCount: 3, total: 10500, freeDelivery: true });
+});
+
+test('التوصيل المجاني يمكن إلغاؤه بوضع 0', () => {
+  let order = setMode(updateActiveDesign(emptyOrder(), () => ready('frame-a4')), 'group');
+  order = addMember(order, 'نورة', ready('frame-a4'));
+  order = addMember(order, 'ريم', ready('frame-a4'));
+  assert.equal(orderTotals(order, { ...settings, freeDeliveryMinBoards: 0 }).freeDelivery, false);
 });
