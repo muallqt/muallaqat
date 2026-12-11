@@ -1,0 +1,8 @@
+// إعداد النشر على Cloudflare: ينشر مجلد dist كموقع ثابت.
+{
+  "name": "muallaqat",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
