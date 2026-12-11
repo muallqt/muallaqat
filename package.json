@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.mjs\"",
     "placeholders": "node tools/generate-placeholders.mjs",
     "brand": "node tools/generate-brand-images.mjs",
     "logo": "node tools/extract-logo.mjs"
