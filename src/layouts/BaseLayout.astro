@@ -20,6 +20,8 @@ interface Props {
 const { title, description, imageAlt } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 const shareImageUrl = new URL(withBase('og.jpg'), Astro.site).href;
+// وقت البناء: يظهر في مصدر الصفحة للتأكد من أن آخر نشر وصل للموقع
+const builtAt = new Date().toISOString();
 ---
 
 <!doctype html>
@@ -31,6 +33,7 @@ const shareImageUrl = new URL(withBase('og.jpg'), Astro.site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     <meta name="theme-color" content="#7E5A8E" />
+    <meta name="build-time" content={builtAt} />
     <link rel="icon" href={withBase('favicon-32.png')} sizes="32x32" type="image/png" />
     <link rel="icon" href={withBase('icon-192.png')} sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
