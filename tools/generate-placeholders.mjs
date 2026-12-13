@@ -38,6 +38,14 @@ const palettes = [
 ];
 
 const texts = {
+  goals: [
+    'هدفي', 'خطوة خطوة', 'بوصل', 'أقدر', 'ابدأ اليوم', 'حلمي',
+    'بإذن الله', 'خطتي', 'أنجزت', 'التزام', 'نسخة أفضل', 'قريباً',
+  ],
+  '2027': [
+    '2027', 'سنتي', 'بداية جديدة', '2027', 'عام الإنجاز', 'هذي سنتي',
+    '2027', 'أحلام 2027', 'جاهزة', '2027', 'سنة حلوة', 'يا هلا 2027',
+  ],
   quotes: [
     'ابدأ الآن', 'خطوة كل يوم', 'أنت قادر', 'حلمك يستحق', 'لا تستسلم', 'اصنع فرصتك',
     'ثق بنفسك', 'القادم أجمل', 'استمر', 'كن أنت', 'التعب يزول', 'اجعلها تحدث',
@@ -78,6 +86,23 @@ const motifs = {
     <circle cx="60" cy="60" r="45" fill="${c}" opacity=".55"/>
     <circle cx="140" cy="130" r="60" fill="${c}" opacity=".35"/>
     <rect x="40" y="140" width="60" height="40" rx="20" fill="${c}" opacity=".6"/>`,
+  goals: (c) => `
+    <circle cx="100" cy="100" r="72" fill="none" stroke="${c}" stroke-width="8"/>
+    <circle cx="100" cy="100" r="46" fill="none" stroke="${c}" stroke-width="8"/>
+    <circle cx="100" cy="100" r="16" fill="${c}"/>
+    <path d="M100 100 L168 32 M150 30 L170 30 L170 50" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`,
+  '2027': (c) => `
+    <path d="M100 25 l14 38 40 3 -31 25 10 39 -33 -22 -33 22 10 -39 -31 -25 40 -3 Z" fill="${c}" opacity=".9"/>
+    <circle cx="40" cy="150" r="8" fill="${c}"/><circle cx="165" cy="160" r="6" fill="${c}"/><circle cx="150" cy="40" r="5" fill="${c}"/>`,
+  lifestyle: (c) => `
+    <path d="M45 75 H145 V125 C145 155 120 175 95 175 C70 175 45 155 45 125 Z" fill="none" stroke="${c}" stroke-width="8"/>
+    <path d="M145 90 C175 90 175 130 145 130" fill="none" stroke="${c}" stroke-width="8"/>
+    <path d="M75 30 q10 15 0 30 M100 25 q10 15 0 30 M125 30 q10 15 0 30" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`,
+  random: (c) => `
+    <rect x="30" y="35" width="60" height="60" rx="10" fill="${c}" opacity=".75" transform="rotate(-12 60 65)"/>
+    <circle cx="140" cy="70" r="32" fill="none" stroke="${c}" stroke-width="8"/>
+    <path d="M60 165 L95 115 L130 165 Z" fill="${c}" opacity=".6"/>
+    <path d="M150 130 l6 16 17 1 -13 11 4 17 -14 -9 -14 9 4 -17 -13 -11 17 -1 Z" fill="${c}"/>`,
   reactions: (c) => `
     <circle cx="100" cy="100" r="72" fill="none" stroke="${c}" stroke-width="9"/>
     <circle cx="75" cy="85" r="9" fill="${c}"/><circle cx="125" cy="85" r="9" fill="${c}"/>

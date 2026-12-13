@@ -27,13 +27,17 @@
   },
 
   "categories": [
-    { "code": "ST", "name": "دراسة ونجاح",    "folder": "study" },
-    { "code": "TR", "name": "سفر",            "folder": "travel" },
-    { "code": "SP", "name": "رياضة",          "folder": "sports" },
-    { "code": "HB", "name": "هوايات",         "folder": "hobbies" },
-    { "code": "QT", "name": "عبارات تحفيزية", "folder": "quotes" },
+    { "code": "ST", "name": "دراسة ونجاح",     "folder": "study" },
+    { "code": "GL", "name": "أهداف",           "folder": "goals" },
+    { "code": "NY", "name": "2027",            "folder": "2027" },
+    { "code": "TR", "name": "سفر",             "folder": "travel" },
+    { "code": "SP", "name": "رياضة",           "folder": "sports" },
+    { "code": "HB", "name": "هوايات",          "folder": "hobbies" },
+    { "code": "LS", "name": "لايف ستايل",      "folder": "lifestyle" },
+    { "code": "QT", "name": "عبارات تحفيزية",  "folder": "quotes" },
     { "code": "DH", "name": "آيات وأذكار",     "folder": "duaa" },
-    { "code": "BG", "name": "خلفيات",         "folder": "backgrounds" },
-    { "code": "RX", "name": "رياكشنات",       "folder": "reactions" }
+    { "code": "BG", "name": "خلفيات",          "folder": "backgrounds" },
+    { "code": "RX", "name": "رياكشنات",        "folder": "reactions" },
+    { "code": "RN", "name": "عشوائيات",        "folder": "random" }
   ]
 }
