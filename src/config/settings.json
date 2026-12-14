@@ -9,7 +9,7 @@
   "freeDeliveryMinBoards": 3,
 
   "_ملاحظة_الطباعة": "أقسام الصور الصغيرة الإضافية (هدية) التي تملأ الفراغ في آخر ورقة طباعة. اكتب رموز الأقسام، أو اترك القائمة فارغة لإيقافها.",
-  "printFillerCategories": ["QT"],
+  "printFillerCategories": ["QT", "RX"],
 
   "boards": [
     { "id": "frame-a4",  "name": "إطار A4",   "kind": "frame",  "paper": "A4", "price": 4000, "widthCm": 21,   "heightCm": 29.7, "description": "إطار أنيق بزجاج أمامي، جاهز للتعليق" },
