@@ -4,7 +4,7 @@
   "siteUrl": "https://muallaqt.com",
   "whatsappNumber": "967781599057",
   "currency": "ريال",
-  "maxFillPercent": 130,
+  "maxFillPercent": 100,
 
   "freeDeliveryMinBoards": 3,
 
@@ -36,7 +36,6 @@
     { "code": "LS", "name": "لايف ستايل",      "folder": "lifestyle" },
     { "code": "QT", "name": "عبارات تحفيزية",  "folder": "quotes" },
     { "code": "DH", "name": "آيات وأذكار",     "folder": "duaa" },
-    { "code": "BG", "name": "خلفيات",          "folder": "backgrounds" },
     { "code": "RX", "name": "رياكشنات",        "folder": "reactions" },
     { "code": "RN", "name": "عشوائيات",        "folder": "random" }
   ]
