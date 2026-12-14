@@ -1,0 +1,256 @@
+---
+// صفحة الطباعة (للمتجر فقط): تفتح من الرابط في آخر رسالة الطلب، وترسم أوراق A4 جاهزة للطباعة.
+// لا تظهر في محركات البحث، ولا ترفع أي صورة: الصور الخاصة تُختار من جهاز المتجر وتبقى فيه.
+// الترتيب في src/lib/print-layout.js، والرسم في src/scripts/print-page.ts
+import { getImage } from 'astro:assets';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
+import settings from '../config/settings.json';
+import { getLibrary } from '../lib/library';
+import { withBase } from '../lib/url';
+
+// رابط كل صورة بجودة الطباعة (حجمها الأصلي)
+const printImages: Record<string, string> = {};
+for (const category of getLibrary()) {
+  for (const image of category.images) {
+    const result = await getImage({ src: image.src, format: 'jpg', quality: 92 });
+    printImages[image.code] = result.src;
+  }
+}
+const pageData = JSON.stringify({ images: printImages });
+---
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>أوراق الطباعة | معلّقات</title>
+    <link rel="icon" href={withBase('favicon-32.png')} />
+  </head>
+  <body>
+    <header class="toolbar no-print">
+      <div>
+        <h1>أوراق الطباعة</h1>
+        <p class="hint">اطبع على ورق ستيكر A4 بحجم <strong>100%</strong> (Actual size) بدون «ملاءمة للصفحة». الخطوط المنقطة هي أماكن القص.</p>
+      </div>
+      <button type="button" class="print-button" data-print>طباعة / حفظ PDF</button>
+    </header>
+
+    <main data-print-root>
+      <p class="empty no-print" data-print-empty hidden>
+        الرابط ناقص أو تالف. افتح رابط «أوراق الطباعة» من آخر رسالة الطلب في واتساب كما هو.
+      </p>
+    </main>
+
+    <template id="print-board-template">
+      <section class="board">
+        <div class="board__head no-print">
+          <h2 data-board-title></h2>
+          <p data-board-summary></p>
+        </div>
+        <div class="board__sheets" data-board-sheets></div>
+      </section>
+    </template>
+
+    <script type="application/json" id="print-data" set:html={pageData} />
+    <script>
+      import { startPrintPage } from '../scripts/print-page';
+      startPrintPage();
+    </script>
+
+    <style is:global>
+      :root {
+        --plum: #7e5a8e;
+        --plum-dark: #5e3f6e;
+        --ink: #3b2a47;
+        --muted: #6b5876;
+        --cream: #faf3ee;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #e9e1e6;
+        color: var(--ink);
+        font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        background: var(--cream);
+        box-shadow: 0 2px 10px rgba(59, 42, 71, 0.15);
+      }
+      .toolbar h1 {
+        margin: 0;
+        font-size: 1.25rem;
+        color: var(--plum-dark);
+      }
+      .hint {
+        margin: 0.2rem 0 0;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .print-button {
+        min-height: 48px;
+        padding: 0 1.4rem;
+        border: 0;
+        border-radius: 999px;
+        background: var(--plum);
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      main {
+        display: grid;
+        gap: 1.5rem;
+        padding: 1rem;
+      }
+      .empty {
+        padding: 1rem;
+        border-radius: 12px;
+        background: #fff;
+      }
+      .board__head h2 {
+        margin: 0;
+        font-size: 1.15rem;
+        color: var(--plum-dark);
+      }
+      .board__head p {
+        margin: 0.2rem 0 0.75rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .board__sheets {
+        display: grid;
+        justify-items: center;
+        gap: 1rem;
+      }
+
+      /* ===== الورقة: 1em = 1 مليمتر، فتُرسم على الشاشة مصغّرة وتُطبع بمقاسها الحقيقي ===== */
+      .sheet {
+        position: relative;
+        width: 210em;
+        height: 297em;
+        font-size: min(calc((100vw - 2rem) / 210), 1mm);
+        background: #fff;
+        box-shadow: 0 4px 18px rgba(59, 42, 71, 0.25);
+        overflow: hidden;
+      }
+      .sheet__number {
+        position: absolute;
+        top: 1em;
+        left: 2em;
+        font-size: 2.6em;
+        color: #b7a9bf;
+      }
+      .cell {
+        position: absolute;
+        overflow: hidden;
+        outline: 0.25em dashed #9f8fa9;
+        background: #f7f2f5;
+      }
+      .cell img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: translate(-50%, -50%);
+      }
+      .cell--rotate img {
+        width: var(--h);
+        height: var(--w);
+        transform: translate(-50%, -50%) rotate(90deg);
+      }
+      .cell__code {
+        position: absolute;
+        bottom: 1.5em;
+        right: 1.5em;
+        padding: 0.4em 1.4em;
+        border-radius: 99em;
+        background: rgba(59, 42, 71, 0.75);
+        color: #fff;
+        font-size: 3.4em;
+        direction: ltr;
+      }
+      .cell__own {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 1em;
+        padding: 2em;
+        border: 0;
+        background: #f1e8f3;
+        color: var(--plum-dark);
+        font: inherit;
+        font-size: 3.6em;
+        text-align: center;
+        cursor: pointer;
+      }
+      .cell__own strong {
+        font-size: 1.15em;
+      }
+      .cell--filled .cell__own {
+        display: none;
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      @media print {
+        body {
+          background: #fff;
+        }
+        .no-print,
+        .cell__code,
+        .sheet__number {
+          display: none !important;
+        }
+        main {
+          display: block;
+          padding: 0;
+        }
+        .board__sheets {
+          display: block;
+        }
+        .sheet {
+          font-size: 1mm;
+          box-shadow: none;
+          break-after: page;
+          page-break-after: always;
+        }
+        .board:last-child .sheet:last-child {
+          break-after: auto;
+          page-break-after: auto;
+        }
+        .cell {
+          outline-color: #bbb;
+          background: #fff;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .cell__own {
+          color: transparent;
+          background: #fff;
+        }
+      }
+    </style>
+  </body>
+</html>

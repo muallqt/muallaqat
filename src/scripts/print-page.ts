@@ -1,0 +1,104 @@
+// صفحة الطباعة: تقرأ لوحات الطلب من الرابط وترسم أوراق A4.
+// الصور الخاصة: المتجر يضغط على خانتها ويختار الصورة من جهازه (لا تُرفع لأي مكان).
+import settings from '../config/settings.json';
+import { findBoard } from '../lib/fill.js';
+import { sortCodes } from '../lib/image-code.js';
+import { designPieces, layoutPieces } from '../lib/print-layout.js';
+import { readPrintBoards } from '../lib/print-link.js';
+import { cloneTemplate, requireElement } from './dom';
+
+type Piece = { code?: string; own?: boolean; size: string; ownIndex?: number };
+type Placement = { x: number; y: number; width: number; height: number; rotate: boolean; piece: Piece };
+
+const sizeNames: Record<string, string> = Object.fromEntries(settings.sizes.map((size) => [size.id, size.name]));
+
+function describe(pieces: Piece[]) {
+  const counts = settings.sizes
+    .map((size) => ({ name: size.name, count: pieces.filter((piece) => piece.size === size.id).length }))
+    .filter((entry) => entry.count > 0)
+    .map((entry) => `${entry.count} ${entry.name}`);
+  const own = pieces.filter((piece) => piece.own).length;
+  return `${counts.join('، ')}${own ? ` (منها ${own} صور خاصة)` : ''}`;
+}
+
+function renderCell(place: Placement, images: Record<string, string>) {
+  const cell = document.createElement('div');
+  cell.className = `cell${place.rotate ? ' cell--rotate' : ''}`;
+  cell.style.cssText = `left:${place.x}em;top:${place.y}em;width:${place.width}em;height:${place.height}em;--w:${place.width}em;--h:${place.height}em`;
+
+  const image = document.createElement('img');
+  image.alt = '';
+  image.decoding = 'async';
+
+  if (place.piece.own) {
+    // خانة صورة خاصة: زر يفتح اختيار ملف من الجهاز
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.hidden = true;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cell__own';
+    const label = document.createElement('strong');
+    label.textContent = `صورة خاصة (${sizeNames[place.piece.size]})`;
+    const hint = document.createElement('span');
+    hint.textContent = 'اضغط لاختيار الصورة من جهازك';
+    button.append(label, hint);
+    button.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src);
+      image.src = URL.createObjectURL(file);
+      cell.classList.add('cell--filled');
+    });
+    // الضغط على صورة خاصة مختارة يسمح بتغييرها
+    image.addEventListener('click', () => input.click());
+    cell.append(image, button, input);
+  } else {
+    image.src = images[place.piece.code!] ?? '';
+    const code = document.createElement('span');
+    code.className = 'cell__code';
+    code.textContent = place.piece.code!;
+    cell.append(image, code);
+  }
+  return cell;
+}
+
+export function startPrintPage() {
+  const data = JSON.parse(requireElement('#print-data').textContent || '{}') as { images: Record<string, string> };
+  const images = data.images ?? {};
+  const root = requireElement('[data-print-root]');
+  const boards = readPrintBoards(new URLSearchParams(location.search), settings, new Set(Object.keys(images)));
+
+  requireElement('[data-print]').addEventListener('click', () => window.print());
+
+  if (!boards.length) {
+    requireElement('[data-print-empty]').hidden = false;
+    return;
+  }
+
+  let sheetNumber = 0;
+  for (const board of boards) {
+    const section = cloneTemplate<HTMLElement>('print-board-template');
+    const pieces: Piece[] = designPieces(board.design, sortCodes(Object.keys(board.design.items), settings.categories));
+    const pages = layoutPieces(pieces) as Placement[][];
+    const boardInfo = findBoard(board.design.boardId, settings);
+
+    requireElement('[data-board-title]', section).textContent = board.title;
+    requireElement('[data-board-summary]', section).textContent =
+      `${boardInfo?.name ?? 'لوحة'} · ${describe(pieces)} · ${pages.length} ${pages.length === 1 ? 'ورقة' : 'أوراق'}`;
+
+    const sheets = requireElement('[data-board-sheets]', section);
+    for (const page of pages) {
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet';
+      const number = document.createElement('span');
+      number.className = 'sheet__number';
+      number.textContent = String(++sheetNumber);
+      sheet.append(number, ...page.map((place) => renderCell(place, images)));
+      sheets.append(sheet);
+    }
+    root.append(section);
+  }
+}
