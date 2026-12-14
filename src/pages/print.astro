@@ -33,9 +33,12 @@ const pageData = JSON.stringify({ images: printImages });
     <header class="toolbar no-print">
       <div>
         <h1>أوراق الطباعة</h1>
-        <p class="hint">اطبع على ورق ستيكر A4 بحجم <strong>100%</strong> (Actual size) بدون «ملاءمة للصفحة». الخطوط المنقطة هي أماكن القص.</p>
+        <p class="hint">عند الطباعة اختر ورق <strong>A4</strong> والمقياس <strong>100%</strong> (Actual size)، وليس «ملاءمة للصفحة».</p>
       </div>
-      <button type="button" class="print-button" data-print>طباعة / حفظ PDF</button>
+      <div class="toolbar__actions">
+        <button type="button" class="print-button" data-save-pdf>حفظ PDF</button>
+        <button type="button" class="print-button print-button--outline" data-print>طباعة</button>
+      </div>
     </header>
 
     <main data-print-root>
@@ -103,6 +106,19 @@ const pageData = JSON.stringify({ images: printImages });
         font-size: 0.85rem;
         color: var(--muted);
       }
+      .toolbar__actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .print-button--outline {
+        border: 2px solid var(--plum) !important;
+        background: transparent !important;
+        color: var(--plum-dark) !important;
+      }
+      .print-button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
       .print-button {
         min-height: 48px;
         padding: 0 1.4rem;
@@ -160,7 +176,6 @@ const pageData = JSON.stringify({ images: printImages });
       .cell {
         position: absolute;
         overflow: hidden;
-        outline: 0.25em dashed #9f8fa9;
         background: #f7f2f5;
       }
       .cell img {
@@ -176,17 +191,6 @@ const pageData = JSON.stringify({ images: printImages });
         width: var(--h);
         height: var(--w);
         transform: translate(-50%, -50%) rotate(90deg);
-      }
-      .cell__code {
-        position: absolute;
-        bottom: 1.5em;
-        right: 1.5em;
-        padding: 0.4em 1.4em;
-        border-radius: 99em;
-        background: rgba(59, 42, 71, 0.75);
-        color: #fff;
-        font-size: 3.4em;
-        direction: ltr;
       }
       .cell__own {
         position: absolute;
@@ -219,7 +223,6 @@ const pageData = JSON.stringify({ images: printImages });
           background: #fff;
         }
         .no-print,
-        .cell__code,
         .sheet__number {
           display: none !important;
         }
@@ -241,7 +244,6 @@ const pageData = JSON.stringify({ images: printImages });
           page-break-after: auto;
         }
         .cell {
-          outline-color: #bbb;
           background: #fff;
           -webkit-print-color-adjust: exact;
           print-color-adjust: exact;

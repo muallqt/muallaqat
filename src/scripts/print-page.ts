@@ -1,11 +1,13 @@
 // صفحة الطباعة: تقرأ لوحات الطلب من الرابط وترسم أوراق A4.
 // الصور الخاصة: المتجر يضغط على خانتها ويختار الصورة من جهازه (لا تُرفع لأي مكان).
+// زر «طباعة» يفتح نافذة الطباعة، وزر «حفظ PDF» يحمّل ملفاً جاهزاً مباشرة.
 import settings from '../config/settings.json';
 import { findBoard } from '../lib/fill.js';
 import { sortCodes } from '../lib/image-code.js';
 import { designPieces, layoutPieces } from '../lib/print-layout.js';
 import { readPrintBoards } from '../lib/print-link.js';
 import { cloneTemplate, requireElement } from './dom';
+import { savePdf, type PdfCell } from './print-pdf';
 
 type Piece = { code?: string; own?: boolean; size: string; ownIndex?: number };
 type Placement = { x: number; y: number; width: number; height: number; rotate: boolean; piece: Piece };
@@ -21,7 +23,7 @@ function describe(pieces: Piece[]) {
   return `${counts.join('، ')}${own ? ` (منها ${own} صور خاصة)` : ''}`;
 }
 
-function renderCell(place: Placement, images: Record<string, string>) {
+function renderCell(place: Placement, images: Record<string, string>, pdfCells: PdfCell[]) {
   const cell = document.createElement('div');
   cell.className = `cell${place.rotate ? ' cell--rotate' : ''}`;
   cell.style.cssText = `left:${place.x}em;top:${place.y}em;width:${place.width}em;height:${place.height}em;--w:${place.width}em;--h:${place.height}em`;
@@ -57,11 +59,10 @@ function renderCell(place: Placement, images: Record<string, string>) {
     cell.append(image, button, input);
   } else {
     image.src = images[place.piece.code!] ?? '';
-    const code = document.createElement('span');
-    code.className = 'cell__code';
-    code.textContent = place.piece.code!;
-    cell.append(image, code);
+    image.title = place.piece.code!; // يظهر عند الوقوف على الصورة فقط، ولا يُطبع
+    cell.append(image);
   }
+  pdfCells.push({ x: place.x, y: place.y, width: place.width, height: place.height, rotate: place.rotate, image });
   return cell;
 }
 
@@ -71,7 +72,24 @@ export function startPrintPage() {
   const root = requireElement('[data-print-root]');
   const boards = readPrintBoards(new URLSearchParams(location.search), settings, new Set(Object.keys(images)));
 
+  const pdfPages: PdfCell[][] = [];
   requireElement('[data-print]').addEventListener('click', () => window.print());
+  const pdfButton = requireElement<HTMLButtonElement>('[data-save-pdf]');
+  pdfButton.addEventListener('click', async () => {
+    const label = pdfButton.textContent;
+    pdfButton.disabled = true;
+    pdfButton.textContent = 'جاري تجهيز الملف…';
+    try {
+      const name = boards.map((board) => board.title).join(' - ').replace(/[\\/:*?"<>|]/g, '').slice(0, 60);
+      await savePdf(pdfPages, `معلقات - ${name || 'طلب'}`);
+    } catch (error) {
+      console.error(error);
+      alert('تعذّر تجهيز ملف PDF. جرّب زر «طباعة» واختر «حفظ كـ PDF».');
+    } finally {
+      pdfButton.disabled = false;
+      pdfButton.textContent = label;
+    }
+  });
 
   if (!boards.length) {
     requireElement('[data-print-empty]').hidden = false;
@@ -96,7 +114,9 @@ export function startPrintPage() {
       const number = document.createElement('span');
       number.className = 'sheet__number';
       number.textContent = String(++sheetNumber);
-      sheet.append(number, ...page.map((place) => renderCell(place, images)));
+      const pdfCells: PdfCell[] = [];
+      sheet.append(number, ...page.map((place) => renderCell(place, images, pdfCells)));
+      pdfPages.push(pdfCells);
       sheets.append(sheet);
     }
     root.append(section);
