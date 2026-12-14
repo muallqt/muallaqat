@@ -6,6 +6,7 @@ test('تنسيق الأرقام', () => {
   assert.equal(formatPrice(24700, 'ريال'), '24,700 ريال');
   assert.equal(formatPercent(92), '92%');
   assert.equal(formatPercent(4.5), '4.5%');
+  assert.equal(formatPercent(1.25), '1.25%');
   assert.equal(formatPercent(7.000000001), '7%');
 });
 

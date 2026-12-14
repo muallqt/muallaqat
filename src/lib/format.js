@@ -10,9 +10,9 @@ export function formatPrice(amount, currency) {
   return `${formatNumber(amount)} ${currency}`;
 }
 
-/** 92 ← "92%"، و 4.5 ← "4.5%" (رقم عشري واحد كحد أقصى) */
+/** 92 ← "92%"، و 4.5 ← "4.5%" (رقمان عشريان كحد أقصى، مثل 1.25%) */
 export function formatPercent(value) {
-  return `${Math.round((Number(value) || 0) * 10) / 10}%`;
+  return `${Math.round((Number(value) || 0) * 100) / 100}%`;
 }
 
 const CONTROL_CHARS = /[\u0000-\u0008\u000B-\u001F\u007F‎‏‪-‮⁦-⁩]/g;

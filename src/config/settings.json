@@ -22,8 +22,8 @@
   ],
 
   "fillPercentByPaper": {
-    "A4": { "large": 9,  "medium": 6,  "small": 3 },
-    "A3": { "large": 4.5, "medium": 3, "small": 1.5 }
+    "A4": { "large": 10, "medium": 5, "small": 2.5 },
+    "A3": { "large": 5, "medium": 2.5, "small": 1.25 }
   },
 
   "categories": [
