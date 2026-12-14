@@ -39,6 +39,7 @@ const tilts = [-1.6, 1.2, -0.6, 1.8, -1.1, 0.7];
     }
   </div>
 
+  <div class="library-panels" data-library-panels>
   {
     library.map((category, index) => (
       <div class="tab-panel" role="tabpanel" id={`panel-${category.code}`} aria-labelledby={`tab-${category.code}`} hidden={index !== 0}>
@@ -56,9 +57,13 @@ const tilts = [-1.6, 1.2, -0.6, 1.8, -1.1, 0.7];
       </div>
     ))
   }
+  </div>
 </section>
 
 <style>
+  .library-panels {
+    touch-action: pan-y pinch-zoom;
+  }
   .photo-library__head {
     display: flex;
     align-items: center;
@@ -96,16 +101,21 @@ const tilts = [-1.6, 1.2, -0.6, 1.8, -1.1, 0.7];
     display: none;
   }
   .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     display: flex;
     gap: 0.5rem;
-    margin-bottom: 0.75rem;
-    padding: 0.25rem 0.1rem 0.75rem;
+    margin: 0 -0.25rem 0.75rem;
+    padding: 0.5rem 0.35rem 0.6rem;
+    background: var(--color-cream);
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scrollbar-width: thin;
   }
   @media (min-width: 900px) {
     .tabs {
+      position: static;
       flex-wrap: wrap;
       overflow: visible;
     }
