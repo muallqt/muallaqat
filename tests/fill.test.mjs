@@ -13,9 +13,9 @@ test('نسب A4: كبير 10، وسط 5، صغير 2.5', () => {
   assert.equal(fillPercent(d, settings), 17.5);
 });
 
-test('نسب A3 نصف A4، والصور الخاصة تُحسب', () => {
+test('نسب A3: كبير 6، وسط 3، صغير 1.5، والصور الخاصة تُحسب', () => {
   const d = design('canvas-a3', { 'ST-01': 'large' }, { small: 2 });
-  assert.equal(fillPercent(d, settings), 5 + 2.5);
+  assert.equal(fillPercent(d, settings), 6 + 3);
 });
 
 test('رسائل المؤشر', () => {
