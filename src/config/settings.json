@@ -9,7 +9,7 @@
   "freeDeliveryMinBoards": 3,
 
   "_ملاحظة_الطباعة": "أقسام الصور الصغيرة الإضافية (هدية) التي تملأ الفراغ في آخر ورقة طباعة. اكتب رموز الأقسام، أو اترك القائمة فارغة لإيقافها.",
-  "printFillerCategories": ["QT", "RX"],
+  "printFillerCategories": ["QT", "RX", "SK"],
 
   "boards": [
     { "id": "frame-a4",  "name": "إطار A4",   "kind": "frame",  "paper": "A4", "price": 4000, "widthCm": 21,   "heightCm": 29.7, "description": "إطار أنيق بزجاج أمامي، جاهز للتعليق" },
@@ -40,6 +40,7 @@
     { "code": "QT", "name": "عبارات تحفيزية",  "folder": "quotes" },
     { "code": "DH", "name": "آيات وأذكار",     "folder": "duaa" },
     { "code": "RX", "name": "رياكشنات",        "folder": "reactions" },
+    { "code": "SK", "name": "ستيكرز",          "folder": "stickers" },
     { "code": "RN", "name": "عشوائيات",        "folder": "random" }
   ]
 }
