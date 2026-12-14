@@ -54,6 +54,10 @@ const pageData = JSON.stringify({ images: printImages });
       </form>
       <div class="result" data-result hidden>
         <p class="warning no-print" data-warning hidden></p>
+        <label class="fill-option no-print" data-fill-option>
+          <input type="checkbox" data-fill-toggle checked />
+          <span>املأ الفراغ في آخر ورقة بصور صغيرة هدية (عشوائية من العبارات التحفيزية)</span>
+        </label>
         <div data-boards></div>
         <button type="button" class="print-button print-button--outline no-print new-order" data-new-order>طلب آخر</button>
       </div>
@@ -192,6 +196,33 @@ const pageData = JSON.stringify({ images: printImages });
         display: grid;
         gap: 1.5rem;
       }
+      .fill-option {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        max-width: 40rem;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        background: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .fill-option input {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--plum);
+      }
+      .cell__bonus {
+        position: absolute;
+        top: 1.5em;
+        left: 1.5em;
+        padding: 0.3em 1.2em;
+        border-radius: 99em;
+        background: #c9a27e;
+        color: #fff;
+        font-size: 3.2em;
+        font-weight: 700;
+      }
       .new-order {
         justify-self: center;
       }
@@ -278,6 +309,7 @@ const pageData = JSON.stringify({ images: printImages });
           background: #fff;
         }
         .no-print,
+        .cell__bonus,
         .sheet__number {
           display: none !important;
         }

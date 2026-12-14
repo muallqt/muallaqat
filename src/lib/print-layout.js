@@ -88,3 +88,39 @@ export function designPieces(design, sortedCodes) {
 }
 
 export const PRINT_SIZES_MM = { large: QUARTER, medium: { width: HALF.height, height: HALF.width }, small: SMALL };
+
+/** مساحة كل حجم بوحدة «الصغيرة»: الورقة = 16 صغيرة */
+const UNITS = { large: 4, medium: 2, small: 1 };
+export const UNITS_PER_PAGE = 16;
+
+/** كم صورة صغيرة تتسع في الفراغ المتبقي من آخر ورقة (بدون زيادة عدد الأوراق) */
+export function freeSmallSlots(pieces) {
+  const used = pieces.reduce((sum, piece) => sum + (UNITS[piece.size] ?? 0), 0);
+  if (!used) return 0;
+  return Math.ceil(used / UNITS_PER_PAGE) * UNITS_PER_PAGE - used;
+}
+
+/** مولّد أرقام ثابت من نص (نفس الطلب ← نفس الصور الإضافية كل مرة) */
+function seededRandom(text) {
+  let seed = 2166136261;
+  for (const char of String(text)) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+/**
+ * صور إضافية صغيرة تملأ الفراغ: من الأقسام المحددة، بدون تكرار صور اللوحة.
+ * @param {string[]} pool رموز الصور المسموحة
+ * @param {Set<string>} exclude رموز موجودة في اللوحة
+ */
+export function pickFillers(pool, exclude, count, seedText) {
+  const candidates = pool.filter((code) => !exclude.has(code)).sort();
+  const random = seededRandom(seedText);
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  return candidates.slice(0, count).map((code) => ({ code, size: 'small', bonus: true }));
+}

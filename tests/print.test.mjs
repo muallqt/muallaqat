@@ -71,3 +71,19 @@ test('رابط الطباعة التالف لا يكسر الصفحة', () => {
   assert.equal(boards.length, 1);
   assert.deepEqual(boards[0].design.items, {});
 });
+
+test('الفراغ في آخر ورقة يُملأ بصور صغيرة هدية بدون زيادة الأوراق ولا تكرار', async () => {
+  const { freeSmallSlots, pickFillers } = await import('../src/lib/print-layout.js');
+  const pieces = [...many('large', 9)]; // 9 كبيرة = ورقتان + ربع ← 3 أوراق، والثالثة فيها 12 خانة صغيرة فارغة
+  assert.equal(freeSmallSlots(pieces), 12);
+  assert.equal(freeSmallSlots(many('small', 16)), 0);
+  assert.equal(freeSmallSlots([]), 0);
+  const pool = Array.from({ length: 40 }, (_, i) => `QT-${String(i + 1).padStart(2, '0')}`);
+  const fillers = pickFillers(pool, new Set(['QT-01', 'QT-02']), 12, 'seed');
+  assert.equal(fillers.length, 12);
+  assert.ok(fillers.every((f) => f.bonus && f.size === 'small' && f.code !== 'QT-01' && f.code !== 'QT-02'));
+  assert.equal(new Set(fillers.map((f) => f.code)).size, 12);
+  assert.deepEqual(pickFillers(pool, new Set(), 5, 'seed'), pickFillers(pool, new Set(), 5, 'seed')); // ثابتة لنفس الطلب
+  assert.equal(layoutPieces([...pieces, ...fillers]).length, 3);
+  assert.equal(layoutPieces([...pieces, ...fillers]).at(-1).length, 1 + 12);
+});

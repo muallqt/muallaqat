@@ -29,6 +29,12 @@ export function findSettingsProblems(settings) {
     }
   }
 
+  if (settings.printFillerCategories !== undefined) {
+    const categoryCodes = new Set((settings.categories ?? []).map((category) => category.code));
+    if (!Array.isArray(settings.printFillerCategories)) problems.push('"printFillerCategories" يجب أن تكون قائمة رموز أقسام بين [ ]، مثل ["QT"]');
+    else for (const code of settings.printFillerCategories) if (!categoryCodes.has(code)) problems.push(`رمز القسم "${code}" في "printFillerCategories" غير موجود في الأقسام`);
+  }
+
   const codes = new Set();
   const folders = new Set();
   for (const category of settings.categories ?? []) {

@@ -5,25 +5,30 @@
 import settings from '../config/settings.json';
 import { findBoard } from '../lib/fill.js';
 import { sortCodes } from '../lib/image-code.js';
-import { designPieces, layoutPieces } from '../lib/print-layout.js';
+import { designPieces, freeSmallSlots, layoutPieces, pickFillers } from '../lib/print-layout.js';
+import { encodeDesign } from '../lib/share-link.js';
 import { parseOrderMessage } from '../lib/order-message-parse.js';
 import { readPrintBoards } from '../lib/print-link.js';
 import { cloneTemplate, requireElement } from './dom';
 import { savePdf, type PdfCell } from './print-pdf';
 
-type Piece = { code?: string; own?: boolean; size: string; ownIndex?: number };
+type Piece = { code?: string; own?: boolean; bonus?: boolean; size: string; ownIndex?: number; ownKey?: string };
 type Placement = { x: number; y: number; width: number; height: number; rotate: boolean; piece: Piece };
 
 const sizeNames: Record<string, string> = Object.fromEntries(settings.sizes.map((size) => [size.id, size.name]));
 
 function describe(pieces: Piece[]) {
   const counts = settings.sizes
-    .map((size) => ({ name: size.name, count: pieces.filter((piece) => piece.size === size.id).length }))
+    .map((size) => ({ name: size.name, count: pieces.filter((piece) => piece.size === size.id && !piece.bonus).length }))
     .filter((entry) => entry.count > 0)
     .map((entry) => `${entry.count} ${entry.name}`);
   const own = pieces.filter((piece) => piece.own).length;
-  return `${counts.join('، ')}${own ? ` (منها ${own} صور خاصة)` : ''}`;
+  const bonus = pieces.filter((piece) => piece.bonus).length;
+  return `${counts.join('، ')}${own ? ` (منها ${own} صور خاصة)` : ''}${bonus ? ` + ${bonus} صور صغيرة هدية` : ''}`;
 }
+
+/** الصور الخاصة المختارة تبقى عند إعادة الرسم (مثلاً عند تشغيل/إيقاف صور الهدية) */
+const ownImages = new Map<string, string>();
 
 function renderCell(place: Placement, images: Record<string, string>, pdfCells: PdfCell[]) {
   const cell = document.createElement('div');
@@ -49,12 +54,20 @@ function renderCell(place: Placement, images: Record<string, string>, pdfCells: 
     hint.textContent = 'اضغط لاختيار الصورة من جهازك';
     button.append(label, hint);
     button.addEventListener('click', () => input.click());
+    const key = place.piece.ownKey!;
+    const show = (url: string) => {
+      image.src = url;
+      cell.classList.add('cell--filled');
+    };
+    if (ownImages.has(key)) show(ownImages.get(key)!);
     input.addEventListener('change', () => {
       const file = input.files?.[0];
       if (!file || !file.type.startsWith('image/')) return;
-      if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src);
-      image.src = URL.createObjectURL(file);
-      cell.classList.add('cell--filled');
+      const old = ownImages.get(key);
+      if (old) URL.revokeObjectURL(old);
+      const url = URL.createObjectURL(file);
+      ownImages.set(key, url);
+      show(url);
     });
     // الضغط على صورة خاصة مختارة يسمح بتغييرها
     image.addEventListener('click', () => input.click());
@@ -63,6 +76,14 @@ function renderCell(place: Placement, images: Record<string, string>, pdfCells: 
     image.src = images[place.piece.code!] ?? '';
     image.title = place.piece.code!; // يظهر عند الوقوف على الصورة فقط، ولا يُطبع
     cell.append(image);
+    if (place.piece.bonus) {
+      // علامة على الشاشة فقط (لا تُطبع ولا تدخل ملف PDF)
+      cell.classList.add('cell--bonus');
+      const badge = document.createElement('span');
+      badge.className = 'cell__bonus';
+      badge.textContent = 'هدية';
+      cell.append(badge);
+    }
   }
   pdfCells.push({ x: place.x, y: place.y, width: place.width, height: place.height, rotate: place.rotate, image });
   return cell;
@@ -84,16 +105,32 @@ export function startPrintPage() {
   const actions = requireElement('[data-actions]');
   const pdfButton = requireElement<HTMLButtonElement>('[data-save-pdf]');
 
+  const fillToggle = requireElement<HTMLInputElement>('[data-fill-toggle]');
+  const fillerPool = Object.keys(images).filter((code) => settings.printFillerCategories.some((category) => code.startsWith(`${category}-`)));
+  if (!fillerPool.length) requireElement('[data-fill-option]').hidden = true;
+
   let pdfPages: PdfCell[][] = [];
   let fileTitle = '';
+  let currentBoards: PrintBoard[] = [];
+
+  function boardPieces(board: PrintBoard, boardIndex: number) {
+    const pieces: Piece[] = designPieces(board.design, sortCodes(Object.keys(board.design.items), settings.categories));
+    for (const piece of pieces) if (piece.own) piece.ownKey = `${boardIndex}:${piece.size}:${piece.ownIndex}`;
+    if (fillToggle.checked && fillerPool.length) {
+      const seed = `${board.title}|${encodeDesign(board.design)}`;
+      pieces.push(...pickFillers(fillerPool, new Set(Object.keys(board.design.items)), freeSmallSlots(pieces), seed));
+    }
+    return pieces;
+  }
 
   function render(boards: PrintBoard[]) {
+    currentBoards = boards;
     pdfPages = [];
     boardsRoot.replaceChildren();
     let sheetNumber = 0;
-    for (const board of boards) {
+    for (const [boardIndex, board] of boards.entries()) {
       const section = cloneTemplate<HTMLElement>('print-board-template');
-      const pieces: Piece[] = designPieces(board.design, sortCodes(Object.keys(board.design.items), settings.categories));
+      const pieces = boardPieces(board, boardIndex);
       const pages = layoutPieces(pieces) as Placement[][];
       const boardInfo = findBoard(board.design.boardId, settings);
 
@@ -123,11 +160,16 @@ export function startPrintPage() {
     form.hidden = true;
     result.hidden = false;
     actions.hidden = false;
-    window.scrollTo({ top: 0 });
   }
 
+  fillToggle.addEventListener('change', () => {
+    if (currentBoards.length) render(currentBoards);
+  });
+
   function reset() {
-    for (const image of boardsRoot.querySelectorAll('img')) if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src);
+    for (const url of ownImages.values()) URL.revokeObjectURL(url);
+    ownImages.clear();
+    currentBoards = [];
     boardsRoot.replaceChildren();
     pdfPages = [];
     textArea.value = '';
@@ -146,6 +188,7 @@ export function startPrintPage() {
     }
     pasteMessage.textContent = '';
     render(boards);
+    window.scrollTo({ top: 0 });
   }
 
   form.addEventListener('submit', (event) => {
