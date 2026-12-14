@@ -9,10 +9,10 @@
   "freeDeliveryMinBoards": 3,
 
   "boards": [
-    { "id": "frame-a4",  "name": "إطار A4",   "kind": "frame",  "paper": "A4", "price": 3000, "widthCm": 21,   "heightCm": 29.7, "description": "إطار أنيق بزجاج أمامي، جاهز للتعليق" },
+    { "id": "frame-a4",  "name": "إطار A4",   "kind": "frame",  "paper": "A4", "price": 4000, "widthCm": 21,   "heightCm": 29.7, "description": "إطار أنيق بزجاج أمامي، جاهز للتعليق" },
     { "id": "frame-a3",  "name": "إطار A3",   "kind": "frame",  "paper": "A3", "price": 4500, "widthCm": 29.7, "heightCm": 42,   "description": "حجم كبير يلفت النظر على الجدار" },
-    { "id": "canvas-a4", "name": "كانفاس A4", "kind": "canvas", "paper": "A4", "price": 3000, "widthCm": 21,   "heightCm": 29.7, "description": "قماش مشدود على إطار خشبي بدون زجاج" },
-    { "id": "canvas-a3", "name": "كانفاس A3", "kind": "canvas", "paper": "A3", "price": 4500, "widthCm": 29.7, "heightCm": 42,   "description": "كانفاس كبير بمظهر فني عصري" }
+    { "id": "canvas-a4", "name": "كانفاس A4", "kind": "canvas", "paper": "A4", "price": 3500, "widthCm": 21,   "heightCm": 29.7, "description": "قماش مشدود على إطار خشبي بدون زجاج" },
+    { "id": "canvas-a3", "name": "كانفاس A3", "kind": "canvas", "paper": "A3", "price": 4000, "widthCm": 29.7, "heightCm": 42,   "description": "كانفاس كبير بمظهر فني عصري" }
   ],
 
   "sizes": [

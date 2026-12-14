@@ -4,9 +4,9 @@ import faq from '../../data/faq.json';
 import SectionHeading from '../ui/SectionHeading.astro';
 ---
 
-<section class="section" id="faq" aria-labelledby="faq-title">
+<section class="section reveal-panel" id="faq" aria-labelledby="faq-title" data-reveal-panel>
   <div class="container faq">
-    <SectionHeading id="faq-title" eyebrow="عندك سؤال؟" title="الأسئلة الشائعة" />
+    <SectionHeading id="faq-title" title="الأسئلة الشائعة" />
     <div class="faq__list">
       {
         faq.map((item) => (

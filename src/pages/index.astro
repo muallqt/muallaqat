@@ -12,7 +12,6 @@ import OrderMode from '../components/sections/OrderMode.astro';
 import BoardPicker from '../components/sections/BoardPicker.astro';
 import PhotoLibrary from '../components/sections/PhotoLibrary.astro';
 import OwnPhotos from '../components/sections/OwnPhotos.astro';
-import GroupPromo from '../components/sections/GroupPromo.astro';
 import Faq from '../components/sections/Faq.astro';
 import OrderPanel from '../components/order/OrderPanel.astro';
 import SizeDialog from '../components/order/SizeDialog.astro';
@@ -28,6 +27,7 @@ assertValidSettings(settings);
   <main id="main">
     <Hero />
     <HowItWorks />
+    <Faq />
 
     <section class="section builder" aria-label="صمّم لوحتك">
       <div class="container builder__grid">
@@ -35,7 +35,6 @@ assertValidSettings(settings);
           <OrderMode />
           <BoardPicker />
           <PhotoLibrary />
-          <OwnPhotos />
         </div>
         <div class="builder__summary">
           <OrderPanel />
@@ -43,12 +42,11 @@ assertValidSettings(settings);
       </div>
     </section>
 
-    <GroupPromo />
-    <Faq />
   </main>
 
   <SiteFooter />
   <SizeDialog />
+  <OwnPhotos />
   <OrderDialog />
   <Toast />
 </BaseLayout>
@@ -70,7 +68,7 @@ assertValidSettings(settings);
   .builder__steps {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(3rem, 7vw, 4.5rem);
+    gap: clamp(2rem, 5vw, 3rem);
   }
   .builder__steps > :global(*) {
     scroll-margin-top: 1rem;

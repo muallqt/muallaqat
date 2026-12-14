@@ -21,19 +21,19 @@ const groupLabel = min > 0 ? `توصيل مجاني من ${min} لوحات` : '�
   </div>
 
   <div data-mode-chooser>
-    <SectionHeading id="order-mode-title" eyebrow="قبل أن تبدأ" title="لوحة لك أو للشلة؟" />
+    <SectionHeading id="order-mode-title" title="لوحدك ولا مع مجموعة؟" />
 
     <fieldset class="mode-switch">
       <legend class="sr-only">نوع الطلب</legend>
       <label class="mode-option">
         <input type="radio" name="order-mode" value="single" class="sr-only" checked />
         <Icon name="user" />
-        <span><strong>لوحة واحدة</strong><small>لك أو كهدية</small></span>
+        <span><strong>لوحدي</strong><small>لوحة واحدة</small></span>
       </label>
       <label class="mode-option">
         <input type="radio" name="order-mode" value="group" class="sr-only" />
         <Icon name="users" />
-        <span><strong>طلب جماعي</strong><small>{groupLabel}</small></span>
+        <span><strong>مجموعة</strong><small>{groupLabel}</small></span>
       </label>
     </fieldset>
 

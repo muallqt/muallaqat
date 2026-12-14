@@ -6,12 +6,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
 ---
 
 <section class="board-picker" id="boards" aria-labelledby="boards-title">
-  <SectionHeading
-    id="boards-title"
-    eyebrow="الخطوة الأولى"
-    title="اختر نوع اللوحة"
-    text={`السعر يشمل طباعة الصور ستيكرات مقصوصة مع اللوحة. التوصيل مجاني عند طلب ${settings.freeDeliveryMinBoards} لوحات أو أكثر، وإلا تُحدد رسومه في واتساب حسب الحي.`}
-  />
+  <SectionHeading id="boards-title" title="اختر نوع اللوحة" />
   <fieldset class="board-picker__options">
     <legend class="sr-only">نوع اللوحة</legend>
     {
@@ -21,14 +16,15 @@ import SectionHeading from '../ui/SectionHeading.astro';
           <span class:list={['board-option__art', `board-option__art--${board.kind}`, `board-option__art--${board.paper}`]} aria-hidden="true">
             <span />
           </span>
-          <span class="board-option__name">{board.name}</span>
-          <span class="board-option__size">
-            <bdi dir="ltr">
-              {board.widthCm} × {board.heightCm}
-            </bdi>{' '}
-            سم
+          <span class="board-option__name">
+            {board.name}
+            <span class="board-option__size">
+              <bdi dir="ltr">
+                {board.widthCm}×{board.heightCm}
+              </bdi>{' '}
+              سم
+            </span>
           </span>
-          <span class="board-option__description">{board.description}</span>
           <span class="board-option__price">{formatPrice(board.price, settings.currency)}</span>
           <span class="board-option__tick" aria-hidden="true" />
         </label>
@@ -40,7 +36,7 @@ import SectionHeading from '../ui/SectionHeading.astro';
 <style>
   .board-picker__options {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.8rem;
     min-width: 0;
     margin: 0;
@@ -49,14 +45,15 @@ import SectionHeading from '../ui/SectionHeading.astro';
   }
   @media (min-width: 1200px) {
     .board-picker__options {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   .board-option {
     position: relative;
+    min-width: 0;
     display: grid;
     gap: 0.15rem;
-    padding: 1rem 0.9rem;
+    padding: 0.8rem 0.8rem 0.9rem;
     border: 2px solid transparent;
     border-radius: var(--radius);
     background: var(--color-paper);
@@ -78,11 +75,11 @@ import SectionHeading from '../ui/SectionHeading.astro';
   .board-option__art {
     display: grid;
     place-items: end center;
-    height: 96px;
-    margin-bottom: 0.5rem;
+    height: 72px;
+    margin-bottom: 0.4rem;
     border-radius: var(--radius-sm);
     background: var(--color-lilac);
-    padding-bottom: 10px;
+    padding-bottom: 6px;
   }
   .board-option:nth-child(odd) .board-option__art {
     background: var(--color-mint);
@@ -92,12 +89,12 @@ import SectionHeading from '../ui/SectionHeading.astro';
     background: linear-gradient(135deg, var(--color-blush), var(--color-plum-soft));
   }
   .board-option__art--A4 span {
-    width: 44px;
-    height: 62px;
+    width: 34px;
+    height: 48px;
   }
   .board-option__art--A3 span {
-    width: 58px;
-    height: 82px;
+    width: 44px;
+    height: 62px;
   }
   .board-option__art--frame span {
     border: 5px solid var(--color-paper);
@@ -108,19 +105,23 @@ import SectionHeading from '../ui/SectionHeading.astro';
     box-shadow: 3px 3px 0 var(--color-pin), 0 8px 12px -4px rgba(59, 42, 71, 0.45);
   }
   .board-option__name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    white-space: nowrap;
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: clamp(0.95rem, 4vw, 1.15rem);
     font-weight: 700;
     color: var(--color-plum-dark);
   }
-  .board-option__size,
-  .board-option__description {
-    font-size: 0.85rem;
-    line-height: 1.5;
+  .board-option__size {
+    font-family: var(--font-body);
+    font-size: clamp(0.68rem, 2.9vw, 0.8rem);
+    font-weight: 400;
     color: var(--color-muted);
   }
   .board-option__price {
-    margin-top: 0.35rem;
+    margin-top: 0.15rem;
     font-weight: 700;
     font-size: 1.1rem;
   }

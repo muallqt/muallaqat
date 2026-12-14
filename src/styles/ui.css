@@ -281,3 +281,12 @@ dialog::backdrop {
   background: currentColor;
   clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
 }
+
+/* ===== أقسام تظهر عند الضغط على زرها («كيف تعمل؟» و«الأسئلة الشائعة») ===== */
+[data-reveal-panel]:not(.is-open) {
+  display: none;
+}
+.reveal-panel {
+  padding-block: 0.5rem 1.5rem;
+  scroll-margin-top: 0.5rem;
+}

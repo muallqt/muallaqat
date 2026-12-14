@@ -15,14 +15,14 @@ test('الطلب الجماعي: لوحتان جاهزتان ⇒ بدون توص
   let order = setMode(updateActiveDesign(emptyOrder(), () => ready('frame-a4')), 'group');
   order = addMember(order, 'نورة', ready('frame-a3'));
   order = addMember(order, 'ريم'); // غير جاهزة ⇒ لا تُحسب
-  assert.deepEqual(orderTotals(order, settings), { boardCount: 2, total: 7500, freeDelivery: false });
+  assert.deepEqual(orderTotals(order, settings), { boardCount: 2, total: 8500, freeDelivery: false });
 });
 
 test('الطلب الجماعي: 3 لوحات ⇒ توصيل مجاني، بدون أي خصم', () => {
   let order = setMode(updateActiveDesign(emptyOrder(), () => ready('frame-a4')), 'group');
   order = addMember(order, 'نورة', ready('frame-a4'));
   order = addMember(order, 'ريم', ready('canvas-a3'));
-  assert.deepEqual(orderTotals(order, settings), { boardCount: 3, total: 10500, freeDelivery: true });
+  assert.deepEqual(orderTotals(order, settings), { boardCount: 3, total: 12000, freeDelivery: true });
 });
 
 test('التوصيل المجاني يمكن إلغاؤه بوضع 0', () => {

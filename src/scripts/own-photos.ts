@@ -1,4 +1,4 @@
-// الصور الخاصة: تحديد عدد الصور لكل حجم (تُحسب في مؤشر الامتلاء)
+// الصور الخاصة: نافذة يفتحها زر «صوري الخاصة» بجانب المكتبة، لتحديد عدد الصور لكل حجم (تُحسب في مؤشر الامتلاء)
 import settings from '../config/settings.json';
 import { countOwnPhotos, MAX_OWN_PHOTOS_PER_SIZE } from '../lib/design.js';
 import { activeMember, updateActiveDesign } from '../lib/order.js';
@@ -6,11 +6,16 @@ import { queryAll, requireElement } from './dom';
 import type { OrderStore } from './store';
 
 export function setupOwnPhotos(store: OrderStore) {
-  const toggle = requireElement<HTMLInputElement>('[data-own-toggle]');
-  const sizesPanel = requireElement('[data-own-sizes]');
+  const dialog = requireElement<HTMLDialogElement>('[data-own-dialog]');
   const message = requireElement('[data-own-message]');
-  // يبقى القسم مفتوحاً إذا فتحه العميل حتى قبل أن يضيف صوراً (لكل لوحة على حدة)
-  let openedForMemberId: string | null = null;
+  const badges = queryAll('[data-own-badge]');
+
+  for (const button of queryAll('[data-open-own]')) {
+    button.addEventListener('click', () => {
+      message.textContent = '';
+      dialog.showModal();
+    });
+  }
 
   function changeCount(sizeId: string, delta: number) {
     message.textContent = '';
@@ -34,26 +39,17 @@ export function setupOwnPhotos(store: OrderStore) {
     }
   }
 
-  toggle.addEventListener('change', () => {
-    message.textContent = '';
-    const member = activeMember(store.get());
-    openedForMemberId = toggle.checked ? member.id : null;
-    if (!toggle.checked && countOwnPhotos(member.design) > 0) {
-      store.update((order) => updateActiveDesign(order, (design) => ({ ...design, ownPhotos: {} })));
-    } else {
-      store.refresh();
-    }
-  });
-
   for (const button of queryAll<HTMLButtonElement>('[data-own-change]')) {
     button.addEventListener('click', () => changeCount(button.dataset.size!, Number(button.dataset.ownChange)));
   }
 
   store.subscribe((order) => {
     const member = activeMember(order);
-    const isOpen = countOwnPhotos(member.design) > 0 || openedForMemberId === member.id;
-    toggle.checked = isOpen;
-    sizesPanel.hidden = !isOpen;
+    const total = countOwnPhotos(member.design);
+    for (const badge of badges) {
+      badge.textContent = String(total);
+      badge.hidden = total === 0;
+    }
     for (const size of settings.sizes) {
       requireElement(`[data-own-count="${size.id}"]`).textContent = String(member.design.ownPhotos[size.id] ?? 0);
     }

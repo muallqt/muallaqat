@@ -4,9 +4,9 @@ import Icon from '../ui/Icon.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 ---
 
-<section class="section" id="how" aria-labelledby="how-title">
+<section class="section reveal-panel" id="how" aria-labelledby="how-title" data-reveal-panel>
   <div class="container">
-    <SectionHeading id="how-title" eyebrow="ببساطة" title="كيف تعمل؟" text="من اختيار الصور حتى تعليق لوحتك." />
+    <SectionHeading id="how-title" title="كيف تعمل؟" />
     <ol class="steps">
       {
         site.steps.map((step, index) => (

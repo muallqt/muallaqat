@@ -11,6 +11,7 @@ import { setupOrderPanel } from './order-panel';
 import { setupOwnPhotos } from './own-photos';
 import { setupPageActions } from './page-actions';
 import { setupPhotoCards } from './photo-cards';
+import { setupRevealPanels } from './reveal-panels';
 import { setupSizeDialog } from './size-dialog';
 import { createOrderStore } from './store';
 
@@ -18,6 +19,7 @@ const ORDER_STORAGE_KEY = 'muallaqat:order:v2';
 
 export function startApp() {
   setupIntro();
+  setupRevealPanels();
   markLoadedImages();
 
   const knownImageCodes = new Set(queryAll('[data-image-code]').map((card) => card.dataset.imageCode!));

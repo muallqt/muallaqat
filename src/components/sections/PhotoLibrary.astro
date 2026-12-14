@@ -3,6 +3,7 @@
 // التفاعل: التبويبات في src/scripts/library-tabs.ts، والاختيار في src/scripts/size-dialog.ts
 import { getLibrary } from '../../lib/library';
 import PhotoCard from '../ui/PhotoCard.astro';
+import Icon from '../ui/Icon.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 
 const library = getLibrary();
@@ -10,12 +11,14 @@ const tilts = [-1.6, 1.2, -0.6, 1.8, -1.1, 0.7];
 ---
 
 <section class="photo-library" id="library" aria-labelledby="library-title">
-  <SectionHeading
-    id="library-title"
-    eyebrow="الخطوة الثانية"
-    title="مكتبة الصور"
-    text="اضغط على أي صورة لتختار حجمها. الرمز المكتوب تحت كل صورة هو رقمها في طلبك."
-  />
+  <div class="photo-library__head">
+    <SectionHeading id="library-title" title="مكتبة الصور" />
+    <button type="button" class="button button--outline photo-library__own" data-open-own>
+      <Icon name="phone" /> صوري الخاصة
+      <span class="photo-library__own-count" data-own-badge hidden></span>
+    </button>
+  </div>
+  <p class="photo-library__hint">اضغط على أي صورة لتختار حجمها.</p>
 
   <div class="tabs" role="tablist" aria-label="أقسام المكتبة">
     {
@@ -56,6 +59,42 @@ const tilts = [-1.6, 1.2, -0.6, 1.8, -1.1, 0.7];
 </section>
 
 <style>
+  .photo-library__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .photo-library__head :global(.section-heading) {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+  .photo-library__own {
+    flex: none;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding-inline: 0.9rem;
+    font-size: 0.95rem;
+  }
+  .photo-library__hint {
+    margin: 0.4rem 0 1rem;
+    color: var(--color-muted);
+  }
+  .photo-library__own-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--color-plum);
+    color: var(--color-on-plum);
+    font-size: 0.8rem;
+  }
+  .photo-library__own-count[hidden] {
+    display: none;
+  }
   .tabs {
     display: flex;
     gap: 0.5rem;

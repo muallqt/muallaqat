@@ -40,7 +40,6 @@ export function setupInviteMode(store: OrderStore, invite: Invite) {
   const banner = requireElement('[data-invite-banner]');
   banner.hidden = false;
   requireElement('[data-mode-chooser]').hidden = true;
-  requireElement('[data-group-promo]').hidden = true;
   requireElement('[data-invite-title]').textContent = `أهلاً ${invite.memberName}!`;
   requireElement('[data-invite-text]').textContent =
     `${invite.fromName ? `وصلتك دعوة من ${invite.fromName}` : 'وصلتك دعوة'} لتصميم لوحتك ضمن طلب جماعي. ` +

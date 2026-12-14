@@ -1,6 +1,6 @@
 // إنهاء مشهد الافتتاح بعد مدته أو عند الضغط على «تخطي».
 // الحركة نفسها في CSS (Hero.astro)، وسرعتها يحددها سكربت صغير في BaseLayout.
-const FULL_INTRO_MS = 2900;
+const FULL_INTRO_MS = 2300;
 const FAST_INTRO_MS = 1000;
 
 export function setupIntro() {

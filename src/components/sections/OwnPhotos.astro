@@ -2,30 +2,23 @@
 // الصور الخاصة: العميل يحدد عددها لكل حجم فقط، ويرسلها في واتساب. التفاعل في src/scripts/own-photos.ts
 import settings from '../../config/settings.json';
 import Icon from '../ui/Icon.astro';
-import SectionHeading from '../ui/SectionHeading.astro';
 ---
 
-<section class="own-photos" id="own" aria-labelledby="own-title">
-  <SectionHeading
-    id="own-title"
-    eyebrow="الخطوة الثالثة (اختياري)"
-    title="صوري الخاصة"
-    text="تريد صورة لك أو لعائلتك أو لأصدقائك ضمن ستيكراتك؟ حدّد عددها وحجمها هنا."
-  />
+<dialog class="own-photos" data-own-dialog aria-labelledby="own-title">
+  <div class="dialog__body">
+    <div class="dialog__head">
+      <h2 id="own-title">صوري الخاصة</h2>
+      <button type="button" class="icon-button" data-close-dialog aria-label="إغلاق"><Icon name="close" /></button>
+    </div>
+    <p class="own-photos__intro">تبي صورة لك أو لعائلتك أو صحابك ضمن ستيكراتك؟ حدّد عددها وحجمها هنا.</p>
 
-  <div class="own-photos__card">
-    <label class="switch">
-      <input type="checkbox" data-own-toggle />
-      <span class="switch__track" aria-hidden="true"></span>
-      <span>سأضيف صوراً خاصة بي</span>
-    </label>
+    <div class="own-photos__card">
+      <p class="note">
+        <Icon name="lock" />
+        <span>لن نطلب رفع صورك على الموقع حفاظاً على خصوصيتك، سترسلها لنا مباشرة في واتساب.</span>
+      </p>
 
-    <p class="note">
-      <Icon name="lock" />
-      <span>لن نطلب رفع صورك على الموقع حفاظاً على خصوصيتك، سترسلها لنا مباشرة في واتساب.</span>
-    </p>
-
-    <div class="own-photos__sizes" data-own-sizes hidden>
+      <div class="own-photos__sizes" data-own-sizes>
       {
         settings.sizes.map((size) => (
           <div class="own-row">
@@ -47,12 +40,22 @@ import SectionHeading from '../ui/SectionHeading.astro';
           </div>
         ))
       }
-      <p class="own-photos__message" data-own-message role="status"></p>
+        <p class="own-photos__message" data-own-message role="status"></p>
+      </div>
     </div>
+    <button type="button" class="button own-photos__done" data-close-dialog>تم</button>
   </div>
-</section>
+</dialog>
 
 <style>
+  .own-photos__intro {
+    margin: 0 0 1rem;
+    color: var(--color-muted);
+  }
+  .own-photos__done {
+    width: 100%;
+    margin-top: 1rem;
+  }
   .own-photos__card {
     display: grid;
     gap: 1rem;
@@ -61,51 +64,6 @@ import SectionHeading from '../ui/SectionHeading.astro';
     border-radius: var(--radius);
     background: var(--color-paper);
     box-shadow: var(--shadow-soft);
-  }
-  .switch {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: var(--tap-size);
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .switch input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-  }
-  .switch__track {
-    position: relative;
-    flex: none;
-    width: 50px;
-    height: 28px;
-    border-radius: 999px;
-    background: var(--color-plum-soft);
-    transition: background 0.2s;
-  }
-  .switch__track::after {
-    content: '';
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--color-paper);
-    box-shadow: 0 1px 3px rgba(59, 42, 71, 0.35);
-    transition: transform 0.2s;
-  }
-  .switch input:checked + .switch__track {
-    background: var(--color-plum);
-  }
-  .switch input:checked + .switch__track::after {
-    transform: translateX(-22px);
-  }
-  .switch input:focus-visible + .switch__track {
-    outline: 3px solid var(--color-plum);
-    outline-offset: 3px;
   }
   .own-photos__sizes {
     display: grid;
