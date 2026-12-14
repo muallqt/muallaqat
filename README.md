@@ -60,7 +60,7 @@ npm run dev
 | صور مضغوطة AVIF/WebP بأحجام متجاوبة وتحميل كسول، مع مكان مؤقت ولمعة أثناء التحميل | `ui/PhotoCard.astro`، `styles/ui.css` |
 | اختيار حجم كل صورة (كبير/وسط/صغير) مع عرض كم يضيف للوحة | `order/SizeDialog.astro`، `scripts/size-dialog.ts` |
 | مؤشر امتلاء اللوحة بنسب ثابتة لكل حجم ومقاس، وحد أقصى يمنع الإضافة | `lib/fill.js` |
-| صفحة طباعة: أوراق A4 جاهزة للستيكرات من رابط في رسالة الطلب | `pages/print.astro`، `lib/print-layout.js`، `lib/print-link.js`، `scripts/print-page.ts` |
+| صفحة طباعة `/print/`: يُلصق فيها نص رسالة الطلب فتظهر أوراق A4 جاهزة، مع «حفظ PDF» | `pages/print.astro`، `lib/order-message-parse.js`، `lib/print-layout.js`، `scripts/print-page.ts`، `scripts/print-pdf.ts` |
 | صور خاصة بالعدد فقط (لا رفع صور على الموقع)، في نافذة يفتحها زر «صوري الخاصة» بجانب المكتبة | `sections/OwnPhotos.astro` |
 | طلب جماعي مع روابط دعوة وإرجاع وتوصيل مجاني | انظر [الطلب الجماعي](#الطلب-الجماعي) |
 | حفظ الاختيارات في المتصفح، وزر «ابدأ من جديد» | `scripts/store.ts` |

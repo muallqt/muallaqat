@@ -5,7 +5,6 @@ import { cleanText, formatPercent, formatPrice } from './format.js';
 import { parseCode, sortCodes } from './image-code.js';
 import { activeMember, cleanPhone, memberBoardTitle, readyMembers, MAX_ADDRESS_LENGTH, MAX_NAME_LENGTH, MAX_NOTES_LENGTH } from './order.js';
 import { boardPrice, orderTotals } from './pricing.js';
-import { buildPrintUrl } from './print-link.js';
 
 function deliveryNote(totals) {
   return totals.freeDelivery ? 'التوصيل مجاني' : 'بدون التوصيل';
@@ -73,11 +72,6 @@ function customerLines(order) {
   return lines;
 }
 
-/** رابط أوراق الطباعة الجاهزة في آخر الرسالة (يفتحه المتجر) */
-function printLines(order, settings) {
-  return ['', 'أوراق الطباعة (للمتجر):', buildPrintUrl(order, settings)];
-}
-
 /** رسالة الطلب التي تصل للمتجر */
 export function buildOrderMessage(order, settings) {
   const { currency } = settings;
@@ -86,7 +80,7 @@ export function buildOrderMessage(order, settings) {
   if (order.mode !== 'group') {
     const lines = ['طلب جديد من موقع معلّقات', '', ...describeDesign(activeMember(order).design, settings)];
     if (totals.total) lines.push(`السعر: ${formatPrice(totals.total, currency)} (${deliveryNote(totals)})`);
-    return [...lines, ...customerLines(order), ...printLines(order, settings)].join('\n');
+    return [...lines, ...customerLines(order)].join('\n');
   }
 
   const ready = readyMembers(order, settings);
@@ -96,7 +90,7 @@ export function buildOrderMessage(order, settings) {
     lines.push(`السعر: ${formatPrice(boardPrice(member.design, settings), currency)}`);
   }
   lines.push('', `الإجمالي: ${formatPrice(totals.total, currency)} (${deliveryNote(totals)})`);
-  return [...lines, ...customerLines(order), ...printLines(order, settings)].join('\n');
+  return [...lines, ...customerLines(order)].join('\n');
 }
 
 /** رسالة دعوة صديق لتصميم لوحته */

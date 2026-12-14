@@ -1,10 +1,12 @@
-// صفحة الطباعة: تقرأ لوحات الطلب من الرابط وترسم أوراق A4.
+// صفحة الطباعة: ترسم أوراق A4 للوحات الطلب.
+// المتجر يلصق رسالة الطلب المنسوخة من واتساب، فتُقرأ منها اللوحات (src/lib/order-message-parse.js).
 // الصور الخاصة: المتجر يضغط على خانتها ويختار الصورة من جهازه (لا تُرفع لأي مكان).
 // زر «طباعة» يفتح نافذة الطباعة، وزر «حفظ PDF» يحمّل ملفاً جاهزاً مباشرة.
 import settings from '../config/settings.json';
 import { findBoard } from '../lib/fill.js';
 import { sortCodes } from '../lib/image-code.js';
 import { designPieces, layoutPieces } from '../lib/print-layout.js';
+import { parseOrderMessage } from '../lib/order-message-parse.js';
 import { readPrintBoards } from '../lib/print-link.js';
 import { cloneTemplate, requireElement } from './dom';
 import { savePdf, type PdfCell } from './print-pdf';
@@ -66,22 +68,106 @@ function renderCell(place: Placement, images: Record<string, string>, pdfCells: 
   return cell;
 }
 
+type PrintBoard = { title: string; design: { boardId: string | null; items: Record<string, string>; ownPhotos: Record<string, number> }; missing?: number };
+
 export function startPrintPage() {
   const data = JSON.parse(requireElement('#print-data').textContent || '{}') as { images: Record<string, string> };
   const images = data.images ?? {};
-  const root = requireElement('[data-print-root]');
-  const boards = readPrintBoards(new URLSearchParams(location.search), settings, new Set(Object.keys(images)));
+  const knownCodes = new Set(Object.keys(images));
 
-  const pdfPages: PdfCell[][] = [];
-  requireElement('[data-print]').addEventListener('click', () => window.print());
+  const form = requireElement<HTMLFormElement>('[data-paste-form]');
+  const textArea = requireElement<HTMLTextAreaElement>('[data-order-text]');
+  const pasteMessage = requireElement('[data-paste-message]');
+  const result = requireElement('[data-result]');
+  const boardsRoot = requireElement('[data-boards]');
+  const warning = requireElement('[data-warning]');
+  const actions = requireElement('[data-actions]');
   const pdfButton = requireElement<HTMLButtonElement>('[data-save-pdf]');
+
+  let pdfPages: PdfCell[][] = [];
+  let fileTitle = '';
+
+  function render(boards: PrintBoard[]) {
+    pdfPages = [];
+    boardsRoot.replaceChildren();
+    let sheetNumber = 0;
+    for (const board of boards) {
+      const section = cloneTemplate<HTMLElement>('print-board-template');
+      const pieces: Piece[] = designPieces(board.design, sortCodes(Object.keys(board.design.items), settings.categories));
+      const pages = layoutPieces(pieces) as Placement[][];
+      const boardInfo = findBoard(board.design.boardId, settings);
+
+      requireElement('[data-board-title]', section).textContent = board.title;
+      requireElement('[data-board-summary]', section).textContent =
+        `${boardInfo?.name ?? 'لوحة'} · ${describe(pieces)} · ${pages.length} ${pages.length === 1 ? 'ورقة' : 'أوراق'}`;
+
+      const sheets = requireElement('[data-board-sheets]', section);
+      for (const page of pages) {
+        const sheet = document.createElement('div');
+        sheet.className = 'sheet';
+        const number = document.createElement('span');
+        number.className = 'sheet__number';
+        number.textContent = String(++sheetNumber);
+        const pdfCells: PdfCell[] = [];
+        sheet.append(number, ...page.map((place) => renderCell(place, images, pdfCells)));
+        pdfPages.push(pdfCells);
+        sheets.append(sheet);
+      }
+      boardsRoot.append(section);
+    }
+
+    const missing = boards.reduce((sum, board) => sum + (board.missing ?? 0), 0);
+    warning.hidden = missing === 0;
+    warning.textContent = `تنبيه: ${missing} من الصور المذكورة في الرسالة غير موجودة في المكتبة (رمز خطأ أو صورة حُذفت)، فلم تُضف للأوراق.`;
+    fileTitle = boards.map((board) => board.title).join(' - ').replace(/[\\/:*?"<>|]/g, '').slice(0, 60);
+    form.hidden = true;
+    result.hidden = false;
+    actions.hidden = false;
+    window.scrollTo({ top: 0 });
+  }
+
+  function reset() {
+    for (const image of boardsRoot.querySelectorAll('img')) if (image.src.startsWith('blob:')) URL.revokeObjectURL(image.src);
+    boardsRoot.replaceChildren();
+    pdfPages = [];
+    textArea.value = '';
+    pasteMessage.textContent = '';
+    result.hidden = true;
+    actions.hidden = true;
+    form.hidden = false;
+    textArea.focus();
+  }
+
+  function fromText(text: string) {
+    const boards = parseOrderMessage(text, settings, knownCodes);
+    if (!boards.length) {
+      pasteMessage.textContent = 'ما لقيت صور في هذا النص. تأكد أنك نسخت رسالة الطلب كاملة كما وصلت من الموقع.';
+      return;
+    }
+    pasteMessage.textContent = '';
+    render(boards);
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    fromText(textArea.value);
+  });
+  requireElement('[data-paste-clipboard]').addEventListener('click', async () => {
+    try {
+      textArea.value = await navigator.clipboard.readText();
+      fromText(textArea.value);
+    } catch {
+      pasteMessage.textContent = 'المتصفح ما سمح بالقراءة من الحافظة. الصق يدوياً في المربع (اضغط مطولاً ← لصق).';
+    }
+  });
+  requireElement('[data-new-order]').addEventListener('click', reset);
+  requireElement('[data-print]').addEventListener('click', () => window.print());
   pdfButton.addEventListener('click', async () => {
     const label = pdfButton.textContent;
     pdfButton.disabled = true;
     pdfButton.textContent = 'جاري تجهيز الملف…';
     try {
-      const name = boards.map((board) => board.title).join(' - ').replace(/[\\/:*?"<>|]/g, '').slice(0, 60);
-      await savePdf(pdfPages, `معلقات - ${name || 'طلب'}`);
+      await savePdf(pdfPages, `معلقات - ${fileTitle || 'طلب'}`);
     } catch (error) {
       console.error(error);
       alert('تعذّر تجهيز ملف PDF. جرّب زر «طباعة» واختر «حفظ كـ PDF».');
@@ -91,34 +177,7 @@ export function startPrintPage() {
     }
   });
 
-  if (!boards.length) {
-    requireElement('[data-print-empty]').hidden = false;
-    return;
-  }
-
-  let sheetNumber = 0;
-  for (const board of boards) {
-    const section = cloneTemplate<HTMLElement>('print-board-template');
-    const pieces: Piece[] = designPieces(board.design, sortCodes(Object.keys(board.design.items), settings.categories));
-    const pages = layoutPieces(pieces) as Placement[][];
-    const boardInfo = findBoard(board.design.boardId, settings);
-
-    requireElement('[data-board-title]', section).textContent = board.title;
-    requireElement('[data-board-summary]', section).textContent =
-      `${boardInfo?.name ?? 'لوحة'} · ${describe(pieces)} · ${pages.length} ${pages.length === 1 ? 'ورقة' : 'أوراق'}`;
-
-    const sheets = requireElement('[data-board-sheets]', section);
-    for (const page of pages) {
-      const sheet = document.createElement('div');
-      sheet.className = 'sheet';
-      const number = document.createElement('span');
-      number.className = 'sheet__number';
-      number.textContent = String(++sheetNumber);
-      const pdfCells: PdfCell[] = [];
-      sheet.append(number, ...page.map((place) => renderCell(place, images, pdfCells)));
-      pdfPages.push(pdfCells);
-      sheets.append(sheet);
-    }
-    root.append(section);
-  }
+  // روابط الطباعة القديمة (قبل لصق الرسالة) ما زالت تعمل
+  const fromLink = readPrintBoards(new URLSearchParams(location.search), settings, knownCodes);
+  if (fromLink.length) render(fromLink);
 }

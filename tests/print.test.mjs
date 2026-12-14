@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutPieces, designPieces, PAGE } from '../src/lib/print-layout.js';
-import { buildPrintUrl, readPrintBoards } from '../src/lib/print-link.js';
+import { readPrintBoards } from '../src/lib/print-link.js';
+import { parseOrderMessage } from '../src/lib/order-message-parse.js';
+import { buildOrderMessage, COMPACT_LIST_THRESHOLD } from '../src/lib/message.js';
 import { emptyOrder, setMode, addMember, updateActiveDesign } from '../src/lib/order.js';
 import { settings, design, knownCodes } from './helpers.mjs';
 
@@ -37,16 +39,30 @@ test('قطع التصميم تشمل الصور الخاصة', () => {
   assert.deepEqual(pieces.filter((p) => p.own).map((p) => p.ownIndex), [1, 2]);
 });
 
-test('رابط الطباعة يحمل كل لوحات الطلب الجماعي الجاهزة ويُقرأ كما هو', () => {
-  let order = setMode(updateActiveDesign(emptyOrder(), () => design('frame-a4', { 'ST-01': 'small' })), 'group');
+test('رسالة الطلب الجماعي المنسوخة تُقرأ بكل لوحاتها كما أُرسلت', () => {
+  const items = {};
+  for (let i = 1; i <= COMPACT_LIST_THRESHOLD + 2; i++) items[`ST-${String(i).padStart(2, '0')}`] = i % 2 ? 'small' : 'medium';
+  const known = new Set([...Object.keys(items), 'TR-02']);
+  let order = setMode(updateActiveDesign(emptyOrder(), () => design('frame-a4', items, { small: 2 })), 'group');
   order = { ...order, customerName: 'سارة' };
   order = addMember(order, 'نورة', design('canvas-a3', { 'TR-02': 'large' }, { medium: 1 }));
   order = addMember(order, 'ريم'); // غير جاهزة
-  const url = new URL(buildPrintUrl(order, settings));
-  assert.equal(url.pathname, '/print/');
-  const boards = readPrintBoards(url.searchParams, settings, knownCodes);
+  const message = buildOrderMessage(order, settings);
+  assert.ok(!message.includes('http'), 'لا رابط في الرسالة');
+  const boards = parseOrderMessage(message, settings, known);
   assert.deepEqual(boards.map((b) => b.title), ['لوحتي (سارة)', 'لوحة نورة']);
+  assert.deepEqual(boards[0].design, { boardId: 'frame-a4', items, ownPhotos: { small: 2 } });
   assert.deepEqual(boards[1].design, { boardId: 'canvas-a3', items: { 'TR-02': 'large' }, ownPhotos: { medium: 1 } });
+  assert.deepEqual(boards.map((b) => b.missing), [0, 0]);
+});
+
+test('رسالة الطلب الفردي المنسوخة من واتساب (مع البادئة والأرقام العربية)', () => {
+  const order = { ...updateActiveDesign(emptyOrder(), () => design('frame-a3', { 'ST-01': 'large', 'TR-02': 'small' }, { large: 1 })), customerName: 'هند' };
+  const copied = '[15/12 1:08 ص] هند: ' + buildOrderMessage(order, settings).replace('ST-01', 'ST-٠١') + '\n- XX-99 (كبير)';
+  const [board] = parseOrderMessage(copied, settings, knownCodes);
+  assert.equal(board.title, 'هند');
+  assert.deepEqual(board.design, { boardId: 'frame-a3', items: { 'ST-01': 'large', 'TR-02': 'small' }, ownPhotos: { large: 1 } });
+  assert.equal(parseOrderMessage('مرحبا', settings, knownCodes).length, 0);
 });
 
 test('رابط الطباعة التالف لا يكسر الصفحة', () => {

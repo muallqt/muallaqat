@@ -35,16 +35,28 @@ const pageData = JSON.stringify({ images: printImages });
         <h1>أوراق الطباعة</h1>
         <p class="hint">عند الطباعة اختر ورق <strong>A4</strong> والمقياس <strong>100%</strong> (Actual size)، وليس «ملاءمة للصفحة».</p>
       </div>
-      <div class="toolbar__actions">
+      <div class="toolbar__actions" data-actions hidden>
         <button type="button" class="print-button" data-save-pdf>حفظ PDF</button>
         <button type="button" class="print-button print-button--outline" data-print>طباعة</button>
       </div>
     </header>
 
     <main data-print-root>
-      <p class="empty no-print" data-print-empty hidden>
-        الرابط ناقص أو تالف. افتح رابط «أوراق الطباعة» من آخر رسالة الطلب في واتساب كما هو.
-      </p>
+      <form class="paste no-print" data-paste-form>
+        <label for="order-text"><strong>الصق رسالة الطلب هنا</strong></label>
+        <p class="hint">في واتساب: اضغط مطولاً على رسالة الطلب ← نسخ، ثم الصقها هنا.</p>
+        <textarea id="order-text" data-order-text rows="7" placeholder="طلب جديد من موقع معلّقات…"></textarea>
+        <div class="paste__actions">
+          <button type="submit" class="print-button">جهّز الأوراق</button>
+          <button type="button" class="print-button print-button--outline" data-paste-clipboard>لصق من الحافظة</button>
+        </div>
+        <p class="paste__message" data-paste-message role="alert"></p>
+      </form>
+      <div class="result" data-result hidden>
+        <p class="warning no-print" data-warning hidden></p>
+        <div data-boards></div>
+        <button type="button" class="print-button print-button--outline no-print new-order" data-new-order>طلب آخر</button>
+      </div>
     </main>
 
     <template id="print-board-template">
@@ -135,10 +147,53 @@ const pageData = JSON.stringify({ images: printImages });
         gap: 1.5rem;
         padding: 1rem;
       }
-      .empty {
+      .paste {
+        display: grid;
+        gap: 0.5rem;
+        max-width: 40rem;
+        width: 100%;
+        margin-inline: auto;
         padding: 1rem;
-        border-radius: 12px;
+        border-radius: 14px;
         background: #fff;
+      }
+      .paste textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1.5px solid #c9b6d3;
+        border-radius: 10px;
+        font: inherit;
+        resize: vertical;
+      }
+      .paste__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .paste__message,
+      .warning {
+        margin: 0;
+        color: #a3374b;
+        font-weight: 700;
+      }
+      .paste__message:empty {
+        display: none;
+      }
+      .warning {
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        background: #fff;
+      }
+      .result {
+        display: grid;
+        gap: 1.5rem;
+      }
+      [data-boards] {
+        display: grid;
+        gap: 1.5rem;
+      }
+      .new-order {
+        justify-self: center;
       }
       .board__head h2 {
         margin: 0;
