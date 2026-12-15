@@ -108,6 +108,12 @@ export function whatsappUrl(phoneNumber, text) {
   return `https://wa.me/${String(phoneNumber).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 }
 
+/** رابط محادثة انستغرام مع المتجر (انستغرام لا يدعم رسالة جاهزة، فننسخها للعميل ليلصقها) */
+export function instagramChatUrl(username) {
+  const clean = String(username ?? '').replace(/^@/, '').trim();
+  return /^[A-Za-z0-9._]{1,30}$/.test(clean) ? `https://ig.me/m/${clean}` : '';
+}
+
 /** رابط مشاركة: يفتح واتساب ويختار المستخدم المحادثة بنفسه */
 export function whatsappShareUrl(text) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;

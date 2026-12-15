@@ -57,6 +57,11 @@
   --button-fg: #fff;
 }
 
+.button--instagram {
+  --button-bg: var(--color-instagram);
+  --button-fg: #fff;
+}
+
 .button--small {
   min-height: var(--tap-size);
   padding: 0.35rem 1rem;

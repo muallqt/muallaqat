@@ -10,6 +10,9 @@ export function findSettingsProblems(settings) {
   if (!/^\d{9,15}$/.test(String(settings.whatsappNumber ?? ''))) {
     problems.push('رقم الواتساب "whatsappNumber" يجب أن يكون أرقاماً فقط بالصيغة الدولية، مثل 967789159057');
   }
+  if (settings.instagramUsername !== undefined && !/^[A-Za-z0-9._]{0,30}$/.test(String(settings.instagramUsername))) {
+    problems.push('اسم حساب انستغرام "instagramUsername" يُكتب بدون @ وبدون رابط، مثل muallaqt (أو اتركه "" لإخفاء زر انستغرام)');
+  }
   try {
     new URL(settings.siteUrl);
   } catch {

@@ -51,3 +51,11 @@ test('روابط واتساب', () => {
   const url = whatsappUrl(settings.whatsappNumber, text);
   assert.equal(decodeURIComponent(url.split('?text=')[1]), text);
 });
+
+test('رابط محادثة انستغرام', async () => {
+  const { instagramChatUrl } = await import('../src/lib/message.js');
+  assert.equal(instagramChatUrl('muallaqt'), 'https://ig.me/m/muallaqt');
+  assert.equal(instagramChatUrl('@muallaqt.ye'), 'https://ig.me/m/muallaqt.ye');
+  assert.equal(instagramChatUrl(''), '');
+  assert.equal(instagramChatUrl('https://evil.com/x'), '');
+});

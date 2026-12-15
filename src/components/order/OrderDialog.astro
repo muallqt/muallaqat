@@ -56,9 +56,14 @@ import Icon from '../ui/Icon.astro';
         </div>
       </div>
       <p class="order-dialog__error" data-order-error role="alert"></p>
-      <a class="button button--whatsapp order-dialog__send" data-send-link href="#" target="_blank" rel="noopener noreferrer">
-        <Icon name="whatsapp" /> <span data-bind="send-label">أرسل الطلب عبر واتساب</span>
-      </a>
+      <div class="order-dialog__sends">
+        <a class="button button--whatsapp order-dialog__send" data-send-link href="#" target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" /> <span data-bind="send-label">أرسل الطلب عبر واتساب</span>
+        </a>
+        <button type="button" class="button button--instagram order-dialog__send" data-send-instagram data-invite-hidden hidden>
+          <Icon name="instagram" /> <span>أرسل الطلب عبر انستغرام</span>
+        </button>
+      </div>
       <p class="hint order-dialog__hint" data-bind="send-hint">سيفتح واتساب برسالة جاهزة فيها كل التفاصيل، فقط اضغط «إرسال».</p>
       <button type="button" class="text-button" data-action="reset" data-invite-hidden>ابدأ من جديد</button>
     </form>
@@ -203,6 +208,10 @@ import Icon from '../ui/Icon.astro';
   }
   .order-dialog__error:empty {
     display: none;
+  }
+  .order-dialog__sends {
+    display: grid;
+    gap: 0.6rem;
   }
   .order-dialog__send {
     width: 100%;

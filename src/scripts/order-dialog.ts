@@ -5,7 +5,7 @@ import { countLibraryPhotos, countOwnPhotos, countPieces } from '../lib/design.j
 import { findBoard, fillPercent, isDesignReady, isOverLimit } from '../lib/fill.js';
 import { formatPercent, formatPrice } from '../lib/format.js';
 import { sortCodes } from '../lib/image-code.js';
-import { buildOrderMessage, buildReturnMessage, whatsappShareUrl, whatsappUrl } from '../lib/message.js';
+import { buildOrderMessage, buildReturnMessage, instagramChatUrl, whatsappShareUrl, whatsappUrl } from '../lib/message.js';
 import {
   activeMember,
   cleanPhone,
@@ -63,6 +63,26 @@ function deliveryNote(order: Order) {
   return `التوصيل داخل صنعاء، ورسومه تُحدد في واتساب حسب الحي. التوصيل مجاني عند طلب ${min} لوحات أو أكثر.`;
 }
 
+/** نسخ نص للحافظة (يجب أن يحدث مباشرة عند الضغط حتى يعمل على الجوال) */
+function copyText(text: string) {
+  navigator.clipboard?.writeText(text).catch(() => {});
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+  document.body.append(area);
+  area.select();
+  area.setSelectionRange(0, text.length);
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  area.remove();
+  return copied || Boolean(navigator.clipboard);
+}
+
 export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
   const dialog = requireElement<HTMLDialogElement>('[data-order-dialog]');
   const itemsList = requireElement('[data-order-items]', dialog);
@@ -75,14 +95,19 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
   const errorMessage = requireElement('[data-order-error]', dialog);
   const contactInputs = { name: nameInput, phone: phoneInput, address: addressInput };
   const sendLink = requireElement<HTMLAnchorElement>('[data-send-link]', dialog);
+  const instagramButton = requireElement<HTMLButtonElement>('[data-send-instagram]', dialog);
+  const instagramUrl = instagramChatUrl(settings.instagramUsername);
 
   for (const element of queryAll('[data-invite-hidden]', dialog)) element.hidden = Boolean(invite);
+  instagramButton.hidden = Boolean(invite) || !instagramUrl;
   setBoundText('send-label', invite ? 'رجّع تصميمي عبر واتساب' : 'أرسل الطلب عبر واتساب', dialog);
   setBoundText(
     'send-hint',
     invite
       ? `سيفتح واتساب، اختر محادثة ${invite.fromName || 'منظّم الطلب'} وأرسل الرسالة.`
-      : 'سيفتح واتساب برسالة جاهزة فيها كل التفاصيل، فقط اضغط «إرسال».',
+      : instagramUrl
+        ? 'واتساب: يفتح برسالة جاهزة، فقط اضغط «إرسال». انستغرام: ننسخ طلبك، الصقه في المحادثة واضغط «إرسال».'
+        : 'سيفتح واتساب برسالة جاهزة فيها كل التفاصيل، فقط اضغط «إرسال».',
     dialog,
   );
 
@@ -164,14 +189,27 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
     sendLink.href = problem ? '#' : sendUrl(order, invite);
   }
 
-  sendLink.addEventListener('click', (event) => {
+  /** يمنع الإرسال إذا كان الطلب ناقصاً، ويضع المؤشر في أول خانة ناقصة */
+  function blockIfNotReady() {
     const problem = findOrderProblem(store.get(), invite);
-    if (problem) {
-      event.preventDefault();
-      errorMessage.textContent = problem;
-      const missing = invite || findDesignProblem(store.get(), invite) ? null : findMissingContact(store.get());
-      if (missing) contactInputs[missing.field].focus();
-    }
+    if (!problem) return false;
+    errorMessage.textContent = problem;
+    const missing = invite || findDesignProblem(store.get(), invite) ? null : findMissingContact(store.get());
+    if (missing) contactInputs[missing.field].focus();
+    return true;
+  }
+
+  sendLink.addEventListener('click', (event) => {
+    if (blockIfNotReady()) event.preventDefault();
+  });
+
+  // انستغرام لا يقبل رسالة جاهزة في الرابط: ننسخ الطلب ثم نفتح المحادثة ليلصقه العميل
+  instagramButton.addEventListener('click', () => {
+    if (blockIfNotReady()) return;
+    const message = buildOrderMessage(store.get(), settings);
+    const copied = copyText(message);
+    window.open(instagramUrl, '_blank', 'noopener');
+    showToast(copied ? 'نسخنا طلبك ✓ الصقه في محادثة انستغرام واضغط «إرسال»' : 'افتح المحادثة والصق طلبك فيها', { duration: 7000 });
   });
 
   phoneInput.addEventListener('input', () => {

@@ -1,5 +1,5 @@
 ---
-// الصور الخاصة: العميل يحدد عددها لكل حجم فقط، ويرسلها في واتساب. التفاعل في src/scripts/own-photos.ts
+// الصور الخاصة: العميل يحدد عددها لكل حجم فقط، ويرسلها في المحادثة. التفاعل في src/scripts/own-photos.ts
 import settings from '../../config/settings.json';
 import Icon from '../ui/Icon.astro';
 ---
@@ -15,7 +15,7 @@ import Icon from '../ui/Icon.astro';
     <div class="own-photos__card">
       <p class="note">
         <Icon name="lock" />
-        <span>لن نطلب رفع صورك على الموقع حفاظاً على خصوصيتك، سترسلها لنا مباشرة في واتساب.</span>
+        <span>لن نطلب رفع صورك على الموقع حفاظاً على خصوصيتك، سترسلها لنا مباشرة في المحادثة (واتساب أو انستغرام).</span>
       </p>
 
       <div class="own-photos__sizes" data-own-sizes>
