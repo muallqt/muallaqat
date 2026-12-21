@@ -13,21 +13,21 @@
   "printFillerCategories": ["QT", "RX", "SK"],
 
   "boards": [
-    { "id": "frame-a4",  "name": "إطار A4",   "kind": "frame",  "paper": "A4", "price": 4000, "widthCm": 21,   "heightCm": 29.7, "description": "إطار أنيق بزجاج أمامي، جاهز للتعليق" },
-    { "id": "frame-a3",  "name": "إطار A3",   "kind": "frame",  "paper": "A3", "price": 4500, "widthCm": 29.7, "heightCm": 42,   "description": "حجم كبير يلفت النظر على الجدار" },
-    { "id": "canvas-a4", "name": "كانفاس A4", "kind": "canvas", "paper": "A4", "price": 3500, "widthCm": 21,   "heightCm": 29.7, "description": "قماش مشدود على إطار خشبي بدون زجاج" },
-    { "id": "canvas-a3", "name": "كانفاس A3", "kind": "canvas", "paper": "A3", "price": 4000, "widthCm": 29.7, "heightCm": 42,   "description": "كانفاس كبير بمظهر فني عصري" }
+    { "id": "frame-a4",  "name": "إطار A4",   "kind": "frame",  "paper": "A4", "price": 3000, "widthCm": 21,   "heightCm": 29.7, "description": "إطار أنيق بزجاج أمامي، جاهز للتعليق" },
+    { "id": "frame-a3",  "name": "إطار A3",   "kind": "frame",  "paper": "A3", "price": 3500, "widthCm": 29.7, "heightCm": 42,   "description": "حجم كبير يلفت النظر على الجدار" },
+    { "id": "canvas-a4", "name": "كانفاس A4", "kind": "canvas", "paper": "A4", "price": 3000, "widthCm": 21,   "heightCm": 29.7, "description": "قماش مشدود على إطار خشبي بدون زجاج" },
+    { "id": "canvas-a3", "name": "كانفاس A3", "kind": "canvas", "paper": "A3", "price": 3500, "widthCm": 29.7, "heightCm": 42,   "description": "كانفاس كبير بمظهر فني عصري" }
   ],
 
   "sizes": [
-    { "id": "large",  "name": "كبير", "paper": "A6", "widthCm": 10.5, "heightCm": 14.8 },
+    { "id": "large",  "name": "كبير", "paper": "A6", "widthCm": 9, "heightCm": 13 },
     { "id": "medium", "name": "وسط",  "paper": "A7", "widthCm": 7.4,  "heightCm": 10.5 },
     { "id": "small",  "name": "صغير", "paper": "A8", "widthCm": 5.2,  "heightCm": 7.4 }
   ],
 
   "fillPercentByPaper": {
-    "A4": { "large": 10, "medium": 5, "small": 2.5 },
-    "A3": { "large": 6, "medium": 3, "small": 1.5 }
+    "A4": { "large": 12, "medium": 6.5, "small": 3.25 },
+    "A3": { "large": 6.5, "medium": 3.25, "small": 1.75 }
   },
 
   "categories": [
