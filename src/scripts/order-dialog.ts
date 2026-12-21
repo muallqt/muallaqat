@@ -99,17 +99,15 @@ export function setupOrderDialog(store: OrderStore, invite: Invite | null) {
   const instagramUrl = instagramChatUrl(settings.instagramUsername);
 
   for (const element of queryAll('[data-invite-hidden]', dialog)) element.hidden = Boolean(invite);
-  instagramButton.hidden = Boolean(invite) || !instagramUrl;
+  instagramButton.hidden = true;
   setBoundText('send-label', invite ? 'رجّع تصميمي عبر واتساب' : 'أرسل الطلب عبر واتساب', dialog);
   setBoundText(
-    'send-hint',
-    invite
-      ? `سيفتح واتساب، اختر محادثة ${invite.fromName || 'منظّم الطلب'} وأرسل الرسالة.`
-      : instagramUrl
-        ? 'واتساب: يفتح برسالة جاهزة، فقط اضغط «إرسال». انستغرام: ننسخ طلبك، الصقه في المحادثة واضغط «إرسال».'
-        : 'سيفتح واتساب برسالة جاهزة فيها كل التفاصيل، فقط اضغط «إرسال».',
-    dialog,
-  );
+  'send-hint',
+  invite
+    ? `سيفتح واتساب، اختر محادثة ${invite.fromName || 'منظّم الطلب'} وأرسل الرسالة.`
+    : 'سيفتح واتساب برسالة جاهزة فيها كل التفاصيل، فقط اضغط «إرسال».',
+  dialog,
+);
 
   function renderItem(code: string, sizeId: string) {
     const item = cloneTemplate<HTMLLIElement>('order-item-template');
