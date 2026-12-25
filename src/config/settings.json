@@ -7,7 +7,7 @@
   "currency": "ريال",
   "maxFillPercent": 100,
 
-  "freeDeliveryMinBoards": 3,
+  "freeDeliveryMinBoards": 0,
 
   "_ملاحظة_الطباعة": "أقسام الصور الصغيرة الإضافية (هدية) التي تملأ الفراغ في آخر ورقة طباعة. اكتب رموز الأقسام، أو اترك القائمة فارغة لإيقافها.",
   "printFillerCategories": ["QT", "RX", "SK"],
